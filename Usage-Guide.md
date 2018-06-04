@@ -313,20 +313,34 @@ Partition map changes:
 
 ## Repairing
 
-Topicmappr can be used to repair a topic no matter how it was previously managed.
+**Use case**: A topic experiences one or more broker failures resulting in incomplete ISRs.
+
+Topicmappr can be used to repair a topic no matter how it was previously managed. The simplest way to 
 
 ## Changing the Replication Factor
 
-## Scaling Up
-Based on the mapping mechanics described in the "How Mapping Works" primer, topicmappr provides two ways to scale a topic over more brokers.
+**Use case**: The number of replicas per partition needs to be changed or made consistent.
 
-**Full migration**: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the resize (original+new brokers).
+## Scaling Up
+
+**Use case**: A topic is outgrowing the resources for the set of brokers on which it resides, requiring more resources.
+
+Topicmappr provides two ways to scale a topic over more brokers:
+
+**Full migration**: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the data transfers.
 
 **In place scaling**: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The potential advantage of this is possibly reduced data movement fewer new brokers than a full rebuild scale up. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling.
 
 ## Scaling Down
+
+**Use case**: A topic is underutilizing the resources for the set of brokers on which it resides, requiring fewer resources.
+
 Topics can also be easily scaled down. Simply trim the desired of brokers from the broker list and topicmappr will rebalance the partitions over the remaining brokers.
 
 ## Partition Count Rebalancing
 
+**Use case**: Ensuring maximum balance and distribution of partition replicas and leadership over a set of brokers by count.
+
 ## Storage Rebalancing
+
+**Use case**: Ensuring even topic storage utilization over a set of brokers. 
