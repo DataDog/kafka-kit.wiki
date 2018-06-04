@@ -1,4 +1,4 @@
-Jump to [Common Topic Operations](#Common-Topic-Operations)
+Jump to [Common Topic Operations](#common-topic-operations)
 # Primer: How Mapping Works
 
 Topicmappr primarily takes two inputs: a topic map (either looked up in ZooKeeper by topic name via `--rebuild-topics` or provided literally as JSON via `--rebuild-map`) and a list of brokers. Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
