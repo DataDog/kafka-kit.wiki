@@ -1,8 +1,9 @@
-## How Mapping Works
+Jump to [Common Topic Operations](#Common-Topic-Operations)
+# Primer: How Mapping Works
 
-Topicmappr primarily takes two inputs: a topic map (either looked up in ZooKeeper by topic name via `--rebuild-topics` or provided explicitly as a string via `--rebuild-map`) and a list of brokers. Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers.
+Topicmappr primarily takes two inputs: a topic map (either looked up in ZooKeeper by topic name via `--rebuild-topics` or provided literally as JSON via `--rebuild-map`) and a list of brokers. Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
 
-Subsequent executions should always produce the same output map (\*provided the same input; a change in topic state in ZooKeeper would be a different input). In order to minimize movement, topicmappr by default only maps a partition to a new broker if an existing broker isn't provided in the broker list or wasn't found in ZooKeeper.
+Subsequent topicmappr runs should always produce the same output map (\*provided the same input; a change in topic state in ZooKeeper would be a different input). In order to minimize movement, topicmappr by default only maps a partition to a new broker if an existing broker isn't provided in the broker list or wasn't found in ZooKeeper.
 
 For instance, if all partitions for `test_topic` exist on brokers `1001,1002`, running topicmappr with the provided broker list `1001,1002,1003,1004` would be a no-op. An example that can be tested locally using a mock map:
 
@@ -99,8 +100,8 @@ Broker distribution:
 
 In this scenario, the newly provided brokers `1003` and `1004` are mapped in alongside the previous `1001` and `1002`, providing perfect leader and follower balance.
 
-### rebuild-topics
-`--rebuild-topics` takes a comma delimited list of topic names and a list of target brokers. The current partition map is fetched from ZooKeeper and rebuilt with the supplied broker list.
+## rebuild-topics
+The `--rebuild-topics` route takes a comma delimited list of topic names and a list of target brokers. The current partition map is fetched from ZooKeeper and rebuilt with the supplied broker list.
 
 Topic name lookup with regex is supported\*. For instance, providing `--rebuild-topics="test_topic[0-9]"` might return `test_topic1`, `test_topic2`, and `test_topic3`. Name literals and regex can be combined: `--rebuild-topics="test_topic,numbered_topics[0-9]"`.
 
@@ -144,8 +145,8 @@ New parition maps:
 
 \*Take note of how regex is interpreted: all topics included in the `--rebuild-topics` list ultimately become regex. Topic names where all characters are those allowed by Kafka (`a-z`, `A-Z`, `0-9`, `_`, `-`, `.`) sans `.`, are assumed to be literal names and thus become the regex `/^topic$/`. The inclusion of a `.` or any other character assumes that the entry is to be interpreted as regex and is compiled as is. This means that if you want to rebuild the literal topic `my.topic`, it's best to provide `--rebuild-topics="my\.topic"`. Without escaping the `.` (`--rebuild-topics="my.topic"`), both `my.topic` and `my1topic` would be targeted.
 
-### rebuild-map
-`--rebuild-map` takes a literal partition map string (this is the same format that Kafka uses, for example from `kafka-reassign-partitions`) and a list of target brokers. A topic where all partitions originally existed the brokers `1001,1002,1003` that lost broker `1003` could be rebuilt by supplying the new broker list `1001,1002,1004`.
+## rebuild-map
+The `--rebuild-map` route takes a literal partition map as JSON (this is the same format that Kafka uses, for example the output from `kafka-reassign-partitions`) and a list of target brokers. A topic where all partitions originally existed the brokers `1001,1002,1003` that lost broker `1003` could be rebuilt by supplying the new broker list `1001,1002,1004`.
 
 Multiple topics can be included in the topic map.
 
@@ -192,15 +193,16 @@ New parition maps:
   test_topic.json
 ```
 
-### Placement Strategy
-The `-placement` parameter takes one of two values: `count` or `storage`. This determines how brokers are chosen in partition placement.
+## Placement Strategies
 
-#### Count
+Topicmappr has two methods of determining where partition replicas go, otherwise known as the _placement strategy._ This is controlled via the `--placement` flag, which takes one of two values: `count` or `storage`. In all previous examples, we chose the default `count` method.
+
+### Count
 The count strategy balances partitions in a way that results in the most even number across brokers. This is simple and reliable if imbalances in data volumes among partitions is not anticipated.
 
 When repairing a topic, for example a one that was originally mapped to brokers `1,2,3,4,5` where broker `5` failed and the user provides the new broker list `1,2,3,4,6`, the count strategy will attempt even partition balance when choosing replacements. This means that if broker `1` were lowly utilized (in terms of partitions held), it may take up a few of the partitions along with the newly provided broker `6`.
 
-The count method can be used to repair missing brokers from a topic that was previously storage balanced, but in this case it may be desirable to maintain the uneven partition counts (since the storage strategy places by size rather than quantity). Using the optional "substitution affinity" feature (via the `-sub-affinity` flag) allows users to ensure 1:1 replacements for specific brokers. In the above example, if the replacement broker `6` has the same rack ID as the previously failed broker `5`, enabling substitution affinity would ensure that _only_ broker `6` will be used used to replace all of the ISR slots left by broker `5`.
+The count method can be used to repair missing brokers from a topic that was previously storage balanced, but in this case it may be desirable to maintain the uneven partition counts (since the storage strategy places by size rather than quantity). Using the optional _substitution affinity_ feature (via the `--sub-affinity` flag) allows users to ensure 1:1 replacements for specific brokers. In the above example, if the replacement broker `6` has the same rack ID as the previously failed broker `5`, enabling substitution affinity would ensure that _only_ broker `6` will be used used to replace all of the ISR slots left by broker `5`.
 
 When this feature is used, it's indicated in the information output:
 
@@ -219,7 +221,7 @@ This means that every slot left behind by `1002` will be replaced with `1003`. D
 
 Substitution affinity has two ways of choosing a substitution broker. If the broker being replaced is still registered in ZooKeeper, it prefers a newly added broker (a broker in the `--brokers` list that is not currently holding any replicas for topics in the `--rebuild-topics` list) with the same rack ID. If the broker being replaced has failed and is no longer in ZooKeeper, substitution affinity will infer a suitable replacement and indicate this by appending `(inferred)` to the info output.
 
-#### Storage
+### Storage
 The storage strategy chooses brokers based on free space and partition size (using an algorithm modeled on first-fit descending bin packing). In each placement decision, the broker with the most available free space that satisfies all other constraints is chosen. The storage strategy is best used if large imbalances among partitions is anticipated.
 
 Additionally, the storage placement strategy is tunable as to whether it biases for maximum partition dispersion or maximum storage balance, via the `--optimize` param. The default is `distribution` and is suitable for most storage placements. The `storage` optimization is used when a few partitions are disproportionately large and result in undesirable range spreads in broker free storage when using the default `distribution` optimization.
@@ -258,26 +260,18 @@ This data can be populated from any metrics system as long as it conforms to the
 
 Ensure that recent data is being used. If stale metrics data is being used, a placement map could be built that's suboptimal. Topics that have been storage balanced can be repaired (e.g. if a broker fails) using the count method combined with the `--sub-affinity` flag.
 
-## Scaling Scenarios
+## Safeties
+Topicmappr attempts to ensure  safe operations where possible. One way it does this is by referencing Kafka cluster state from ZooKeeper to enforce the following:
 
-#### Up
-Based on the mapping mechanics described in the "How Mapping Works" section, topicmappr provides two ways to scale a topic over more brokers.
-
-Full rebuild: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the resize (original+new brokers).
-
-In place scaling: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The potential advantage of this is possibly reduced data movement fewer new brokers than a full rebuild scale up. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling.
-
-#### Down
-Topics can also be easily scaled down. Simply trim the desired of brokers from the broker list and topicmappr will rebalance the partitions over the remaining brokers.
-
-# Safeties
-Topicmappr references cluster state from ZooKeeper, automatically enforcing the following:
-
-- The `broker.rack` Kafka attribute is used as a placement constraint. No replica set shall have brokers that share this attribute.
+- The `broker.rack` Kafka attribute is used as a placement constraint. No replica set for a given partition can hold more than one broker for a given `broker.rack` value.
 - All provided brokers exist and are visible in ZooKeeper.
 - The topic exists in ZooKeeper.
+- Enough brokers are available for the given replication factor.
+- Storage placements do not over-run available storage (when using the storage placement strategy).
 
-Example attempting to rebuild a topic with a non-existent broker:
+When confronted with an error condition or inability to make a sound decision, topicmappr avoids producing any output maps and advises the user of the fault.
+
+Example, attempting to rebuild a topic with a non-existent broker:
 
 > $ topicmappr -rebuild-topic test_topic -brokers "0,3"
 
@@ -306,3 +300,23 @@ Partition map changes:
   test_topic p2: [0 1] -> [0] replaced broker
 <...>
 ```
+
+# Common Topic Operations
+
+## Mapping a New Topic
+
+## Repair
+
+## Changing the Replication Factor
+
+## Scaling Up
+Based on the mapping mechanics described in the "How Mapping Works" section, topicmappr provides two ways to scale a topic over more brokers.
+
+Full rebuild: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the resize (original+new brokers).
+
+In place scaling: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The potential advantage of this is possibly reduced data movement fewer new brokers than a full rebuild scale up. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling.
+
+## Scaling Down
+Topics can also be easily scaled down. Simply trim the desired of brokers from the broker list and topicmappr will rebalance the partitions over the remaining brokers.
+
+## Storage Rebalancing
