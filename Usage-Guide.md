@@ -301,22 +301,32 @@ Partition map changes:
 <...>
 ```
 
+## Notes
+
+- Topicmappr's placement decisions and statistical output (such as degree distribution or partition leadership counts) is **always scoped to the input topics and brokers**. For instance, total partition counts in the "Broker distribution" summary will not include  partitions that the broker may hold if they belong to topics that were not included by the `--rebuild-topics` input.
+
+- Degree statistics in the "Broker distribution" summary refers to the min, max and average relationships among brokers in terms of vertex degrees. An edge is defined as a common partition replica between two brokers. For instance, if broker 1001 held 20 partitions with a degree value of 8, the other replicas for those 20 partitions held would be dispersed over 8 other brokers in the cluster. Degree distribution doesn't explain exactly how data is distributed, but it can be used as an indicator of the _level of distribution_. If broker 1001 failed and were replaced, there would be at most 8 replication sources for the replacement broker to stream in data from. More replication sources generally means more recovery bandwidth and less impact on any individual source.
+ 
+  Do take note that optimal node degree is a function of both partition replica and broker counts, so a decrease isn't always a sign of worse distribution or recovery capacity. For instance, increasing brokers over a constant number of total partitions would result in a lower average node degree, as each broker becomes responsible for fewer partitions (reducing the ceiling of possible relationships).
+
 # Common Topic Operations
 
-## Mapping a New Topic
+## Repairing
 
-## Repair
+Topicmappr can be used to repair a topic no matter how it was previously managed.
 
 ## Changing the Replication Factor
 
 ## Scaling Up
-Based on the mapping mechanics described in the "How Mapping Works" section, topicmappr provides two ways to scale a topic over more brokers.
+Based on the mapping mechanics described in the "How Mapping Works" primer, topicmappr provides two ways to scale a topic over more brokers.
 
-Full rebuild: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the resize (original+new brokers).
+**Full migration**: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the resize (original+new brokers).
 
-In place scaling: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The potential advantage of this is possibly reduced data movement fewer new brokers than a full rebuild scale up. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling.
+**In place scaling**: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The potential advantage of this is possibly reduced data movement fewer new brokers than a full rebuild scale up. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling.
 
 ## Scaling Down
 Topics can also be easily scaled down. Simply trim the desired of brokers from the broker list and topicmappr will rebalance the partitions over the remaining brokers.
+
+## Partition Count Rebalancing
 
 ## Storage Rebalancing
