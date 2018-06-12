@@ -402,5 +402,17 @@ Storage Rebalancing is performed using an algorithm based first-fit descending b
 First, recent metrics data (the last 3600s) is populated into ZooKeeper via metricsfetcher:
 
 ```
-$ metricsfetcher --broker-storage-query "avg:system.disk.free{service:kafka-1,device:/data}" --partition-size-query "max:kafka.log.partition.size{service:kafka-1,topic:test_topic} by {topic,partition}" --span 3600
+$ metricsfetcher --broker-storage-query "avg:system.disk.free{service:kafka-1,device:/data}" \
+--partition-size-query "max:kafka.log.partition.size{service:kafka-1,topic:test_topic} by {topic,partition}" \
+--span 3600
 ```
+
+Next, topicmappr is ran with the new broker list and the `--placement` param switched from the default `count` method to `storage`, which makes decisions using the stored metrics data:
+
+```
+$ topicmappr --rebuild-topic "test_topic" --brokers 6,7,8,9,10 --placement storage
+```
+
+Once applied, the topic will be migrated to the new broker set with the storage rebalance  in effect:
+
+![](https://user-images.githubusercontent.com/4108044/41315815-dd43393c-6e4d-11e8-93a2-15c266fbf5b9.png)
