@@ -224,7 +224,9 @@ Substitution affinity has two ways of choosing a substitution broker. If the bro
 ### Storage
 The storage strategy chooses brokers based on free space and partition size (using an algorithm modeled on first-fit descending bin packing). In each placement decision, the broker with the most available free space that satisfies all other constraints is chosen. The storage strategy is best used if large imbalances among partitions is anticipated.
 
-Additionally, the storage placement strategy is tunable as to whether it biases for maximum partition dispersion or maximum storage balance, via the `--optimize` param. The default is `distribution` and is suitable for most storage placements. The `storage` optimization is used when a few partitions are disproportionately large and result in undesirable range spreads in broker free storage when using the default `distribution` optimization.
+The storage placement strategy is tunable as to whether it biases for maximum partition dispersion or maximum storage balance, via the `--optimize` param. The default is `distribution` and is suitable for most storage placements. The `storage` optimization is used when a few partitions are disproportionately large and result in undesirable range spreads in broker free storage when using the default `distribution` optimization. 
+
+Additionally, the `--partition-size-factor` (defaults to `1.0`) flag allows placement decisions using increased or decreased partition sizes. For instance, if a topic were being migrated to a larger broker set with the intent of later increasing the topic retention by 50%, specifying `--partition-size-factor 1.5` would multiply the partition size cost by 1.5x during bin-packing. This allows more accurate placement decisions and storage exhaustion warnings when a known partition size change will occur. Similarly, a placement that accommodates for an eventual 50% reduction in retention could be configured by specifying `--partition-size-factor 0.5`.
 
 When using the storage placement strategy, an estimate of changes in free storage is printed in the topicmappr summary output, including the change in range spread and standard deviation of free storage across all referenced brokers:
 
@@ -307,7 +309,7 @@ Partition map changes:
 
 - Degree statistics in the "Broker distribution" summary refers to the min, max and average relationships among brokers in terms of vertex degrees. An edge is defined as a common partition replica between two brokers. For instance, if broker 1001 held 20 partitions with a degree value of 8, the other replicas for those 20 partitions held would be dispersed over 8 other brokers in the cluster. Degree distribution doesn't explain exactly how data is distributed, but it can be used as an indicator of the _level of distribution_. If broker 1001 failed and were replaced, there would be at most 8 replication sources for the replacement broker to stream in data from. More replication sources generally means more recovery bandwidth and less impact on any individual source.
  
-  Do take note that optimal node degree is a function of both partition replica and broker counts, so a decrease isn't always a sign of worse distribution or recovery capacity. For instance, increasing brokers over a constant number of total partitions would result in a lower average node degree, as each broker becomes responsible for fewer partitions (reducing the ceiling of possible relationships).
+Take note that optimal node degree is a function of both partition replica and broker counts, so a decrease isn't always a sign of worse distribution or recovery capacity. For instance, increasing brokers over a constant number of total partitions would result in a lower average node degree, as each broker becomes responsible for fewer partitions (reducing the ceiling of possible relationships).
 
 # Common Topic Operations
 
