@@ -1,13 +1,13 @@
 Jump to [Common Topic Operations](#common-topic-operations)
 # Primer: How Mapping Works
 
-Topicmappr primarily takes two inputs: a topic map (either looked up in ZooKeeper by topic name via `--rebuild-topics` or provided literally as JSON via `--rebuild-map`) and a list of brokers. Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
+Currently, all topicmappr actions are performed through the `rebuild-topics` command. The primary input is a reference of topics to rebuild (either looked up in ZooKeeper by topic name via `--topics` or provided literally as JSON via `--map-string` flags) and a list of brokers (via the the `--brokers` flag). Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
 
 Subsequent topicmappr runs should always produce the same output map (\*provided the same input; a change in topic state in ZooKeeper would be a different input). In order to minimize movement, topicmappr by default only maps a partition to a new broker if an existing broker isn't provided in the broker list or wasn't found in ZooKeeper.
 
 For instance, if all partitions for `test_topic` exist on brokers `1001,1002`, running topicmappr with the provided broker list `1001,1002,1003,1004` would be a no-op. An example that can be tested locally using a mock map:
 
-> $ topicmappr -rebuild-map '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false
 
 ```
 Topics:
@@ -32,7 +32,7 @@ Partition map changes:
 
 However if broker `1002` failed, we would exclude it from the list, indicating that those positions be filled with the best fitting broker in the list:
 
-> $ topicmappr -rebuild-map '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1003,1004 -use-meta=false
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1003,1004 -use-meta=false
 
 ```
 Topics:
@@ -67,7 +67,7 @@ Essentially, if all brokers housing a topic are a subset of the provided list, n
 
 This can be overridden with the `--force-rebuild` option. This tells topicmappr to rebuild an ideal map from the broker list, discarding the current state of the topic:
 
-> $ topicmappr -rebuild-map '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false --force-rebuild
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false --force-rebuild
 
 ```
 Topics:
@@ -100,14 +100,16 @@ Broker distribution:
 
 In this scenario, the newly provided brokers `1003` and `1004` are mapped in alongside the previous `1001` and `1002`, providing perfect leader and follower balance.
 
-## rebuild-topics
-The `--rebuild-topics` route takes a comma delimited list of topic names and a list of target brokers. The current partition map is fetched from ZooKeeper and rebuilt with the supplied broker list.
+## --topics
+The `--topics` method of specifying target topics takes a comma delimited list of topic names. The current partition map for all matching topic is fetched from ZooKeeper. Brokers in the provided `--brokers` list are also looked up in ZooKeeper. The topic map(s) are then compared against the broker list to make mapping decisions.
 
-Topic name lookup with regex is supported\*. For instance, providing `--rebuild-topics="test_topic[0-9]"` might return `test_topic1`, `test_topic2`, and `test_topic3`. Name literals and regex can be combined: `--rebuild-topics="test_topic,numbered_topics[0-9]"`.
+Topic name regex patterns is also supported\*. For instance, providing `--topics="test_topic[0-9]"` might return `test_topic1`, `test_topic2`, and `test_topic3`. Name strings and regex patterns can be combined: `--topics="test_topic,numbered_topics[0-9]"`.
 
 **Example:**
 
-> $ topicmappr -rebuild-topics test_topic -brokers "0,2" -zk-addr "localhost:2181"
+Replacing broker ID `1` with ID `2` for all partitions in `test_topic`.
+
+> $ topicmappr rebuild-topics --topics test_topic -brokers "0,2" -zk-addr "localhost:2181"
 
 ```
 Topics:
@@ -143,16 +145,19 @@ New parition maps:
   test_topic.json
 ```
 
-\*Take note of how regex is interpreted: all topics included in the `--rebuild-topics` list ultimately become regex. Topic names where all characters are those allowed by Kafka (`a-z`, `A-Z`, `0-9`, `_`, `-`, `.`) sans `.`, are assumed to be literal names and thus become the regex `/^topic$/`. The inclusion of a `.` or any other character assumes that the entry is to be interpreted as regex and is compiled as is. This means that if you want to rebuild the literal topic `my.topic`, it's best to provide `--rebuild-topics="my\.topic"`. Without escaping the `.` (`--rebuild-topics="my.topic"`), both `my.topic` and `my1topic` would be targeted.
+\*Take note of how regex is interpreted: all topics included in the `--topics` list ultimately become regex. Topic names where all characters are those allowed by Kafka (`a-z`, `A-Z`, `0-9`, `_`, `-`, `.`) sans `.`, are assumed to be literal names and thus become the regex `/^topic$/`. The inclusion of a `.` or any other character assumes that the entry is to be interpreted as regex and is compiled as is. This means that if you want to rebuild the literal topic `my.topic`, it's best to provide `--topics="my\.topic"`. Without escaping the `.` (`--topics="my.topic"`), both `my.topic` and `my1topic` would be targeted.
 
-## rebuild-map
-The `--rebuild-map` route takes a literal partition map as JSON (this is the same format that Kafka uses, for example the output from `kafka-reassign-partitions`) and a list of target brokers. A topic where all partitions originally existed the brokers `1001,1002,1003` that lost broker `1003` could be rebuilt by supplying the new broker list `1001,1002,1004`.
+## --map-string
+The `--map-string` flag takes a literal partition map as JSON (this is the same format that Kafka uses, i.e. the input and output of `kafka-reassign-partitions`). Brokers in the provided `--brokers` list are looked up in ZooKeeper. The input topic map(s) are then compared against the broker list to make mapping decisions. 
 
 Multiple topics can be included in the topic map.
 
+
 **Example:**
 
-> $ topicmappr -rebuild-map '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1005,1006]},{"topic":"test_topic","partition":2,"replicas":[1007,1001]},{"topic":"test_topic","partition":7,"replicas":[1007,1002]},{"topic":"test_topic","partition":6,"replicas":[1006,1001]},{"topic":"test_topic","partition":4,"replicas":[1002,1005]},{"topic":"test_topic","partition":5,"replicas":[1005,1007]},{"topic":"test_topic","partition":3,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1006,1007]}]}' -brokers="1001,1002,1003,1004,1005,1006,1008" -use-meta=false
+Rebuilding `test_topic` which was originally mapped to broker IDs `1001,1002,1003`, but lost broker `1003`. The newly supplied ID list `1001,1002,1004` includes the replacement broker ID `1004`.
+
+> $ topicmappr rebuild-map --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1005,1006]},{"topic":"test_topic","partition":2,"replicas":[1007,1001]},{"topic":"test_topic","partition":7,"replicas":[1007,1002]},{"topic":"test_topic","partition":6,"replicas":[1006,1001]},{"topic":"test_topic","partition":4,"replicas":[1002,1005]},{"topic":"test_topic","partition":5,"replicas":[1005,1007]},{"topic":"test_topic","partition":3,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1006,1007]}]}' -brokers="1001,1002,1003,1004,1005,1006,1008" -use-meta=false
 
 ```
 Topics:
@@ -248,7 +253,7 @@ Storage free change estimations:
   Broker 1006: 1058.44 -> 989.20 (-69.24GB, -6.54%)
 ```
 
-The storage strategy requires complete metrics data in order to operate. Topicmappr will check for the following znodes as children of `/topicmappr` (configurable via `-zk-metrics-prefix`):
+The storage strategy requires complete metrics data in order to operate. Topicmappr will check for the following znodes as children of `/topicmappr` (configurable via `--zk-metrics-prefix`):
 
 **/topicmappr/partitionmeta**
 
@@ -275,7 +280,7 @@ When confronted with an error condition or inability to make a sound decision, t
 
 Example, attempting to rebuild a topic with a non-existent broker:
 
-> $ topicmappr -rebuild-topic test_topic -brokers "0,3"
+> $ topicmappr rebuild-topic --topics test_topic --brokers "0,3"
 
 ```
 Broker change summary:
@@ -305,9 +310,9 @@ Partition map changes:
 
 ## Notes
 
-- Topicmappr's placement decisions and statistical output (such as degree distribution or partition leadership counts) is **always scoped to the input topics and brokers**. For instance, total partition counts in the "Broker distribution" summary will not include  partitions that the broker may hold if they belong to topics that were not included by the `--rebuild-topics` input.
+- Topicmappr's placement decisions and statistical output (such as degree distribution or partition leadership counts) is **always scoped to the input topics and brokers**. For instance, total partition counts in the "Broker distribution" summary will not include  partitions that the broker may hold if they belong to topics that were not included by the `--topics` input.
 
-- Degree statistics in the "Broker distribution" summary refers to the min, max and average relationships among brokers in terms of vertex degrees. An edge is defined as a common partition replica between two brokers. For instance, if broker 1001 held 20 partitions with a degree value of 8, the other replicas for those 20 partitions held would be dispersed over 8 other brokers in the cluster. Degree distribution doesn't explain exactly how data is distributed, but it can be used as an indicator of the _level of distribution_. If broker 1001 failed and were replaced, there would be at most 8 replication sources for the replacement broker to stream in data from. More replication sources generally means more recovery bandwidth and less impact on any individual source.
+- Statistics in the "Broker distribution" summary refers to the min, max and average relationships among brokers in terms of vertex degrees. An edge is defined as a common partition replica between two brokers. For instance, if broker 1001 held 20 partitions with a degree value of 8, the other replicas for those 20 partitions held would be dispersed over 8 other brokers in the cluster. Degree distribution doesn't explain exactly how data is distributed, but it can be used as an indicator of the _level of distribution_. If broker 1001 failed and were replaced, there would be at most 8 replication sources for the replacement broker to stream in data from. More replication sources generally means more recovery bandwidth and less impact on any individual source.
  
 Take note that optimal node degree is a function of both partition replica and broker counts, so a decrease isn't always a sign of worse distribution or recovery capacity. For instance, increasing brokers over a constant number of total partitions would result in a lower average node degree, as each broker becomes responsible for fewer partitions (reducing the ceiling of possible relationships).
 
@@ -324,27 +329,27 @@ Topicmappr can be used to repair a topic no matter how it was previously managed
 **Procedure**: If `test_topic`were mapped to brokers `1,2,3` and `3` failed, the topic could be rebuilt with the replacement broker `4`:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,4
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,4
 ```
 
 Depending on previous partition counts held, it's possible that brokers `1` or `2` could also fill some of the previously held replicas for broker `3`. If it's desired to guarantee that only broker `4` does a 1:1 replacement for all replicas previously held by `3`, enable substitution affinity:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,4 --sub-affinity
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,4 --sub-affinity
 ```
 
-This is useful if the topic were previously storage balanced, which could result in an intential imbalance by count of partition assignments per broker.
+This is useful if the topic were previously storage balanced, which could result in an intentional imbalance by count of partition assignments per broker.
 
 ## Changing the Replication Factor
 
 **Use case**: The number of replicas per partition needs to be changed or made consistent.
 
-The replication factor for a topic can be changed without affecting any existing leader/follower assignmen.
+The replication factor for a topic can be changed without affecting any existing leader/follower assignment.
 
 **Procedure**: If`test_topic` were currently configured with a replication factor of 2, it could be changed to a replication factor of 3 by providing the existing broker list and an updated `--replication` value:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,3 --replication 3
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,3 --replication 3
 ```
 
 This can also be used to normalize the replication factor for a topic with varying replication factors across partitions. If `test_topic` had many partitions with a replication factor of 3 but some partitions configured to 2, the above command would ensure that all partitions were consistent with a replication factor of 3.
@@ -360,7 +365,7 @@ Topicmappr provides two ways to scale a topic over more brokers:
 If `test_topic` were mapped to brokers `1, 2, 3`, we could scale to 5 brokers by providing an entirely new list of 5 brokers:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 4,5,6,7,8
+$ topicmappr rebuild-topics --topic test_topic --brokers 4,5,6,7,8
 ```
 
 **In-place scaling procedure**: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The advantage of this method is requiring fewer new brokers than a full migration scale out would require. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling to avoid the risk of running a broker out of space.
@@ -368,7 +373,7 @@ $ topicmappr --rebuild-topics test_topic --brokers 4,5,6,7,8
 If `test_topic` were mapped to brokers `1,2,3`, we could scale to 5 brokers in-place by providing 2 additional brokers with `--force-rebuild`:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,3,4,5 --force-rebuild
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,3,4,5 --force-rebuild
 ```
 
 ## Scaling Down
@@ -378,7 +383,7 @@ $ topicmappr --rebuild-topics test_topic --brokers 1,2,3,4,5 --force-rebuild
 **Procedure**: If `test_topic` were mapped to brokers `1,2,3,4,5`, it could be scaled down by 2 brokers by excluding 2 from the broker list (topicmappr will automatically rebalance partitions over the remaining brokers):
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,3
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,3
 ```
 
 ## Partition Count Rebalancing
@@ -390,7 +395,7 @@ A topic may have been previously mapped in way that yields uneven partition owne
 **Procedure**: If `test_topic` were mapped to brokers `1,2,3`, optimum partition ownership, leadership and replica distribution can be ensured by passing the current configuration in unchanged with the`--force-rebuild` option:
 
 ```
-$ topicmappr --rebuild-topics test_topic --brokers 1,2,3 --force-rebuild
+$ topicmappr rebuild-topics --topic test_topic --brokers 1,2,3 --force-rebuild
 ```
 
 ## Storage Rebalancing
@@ -412,7 +417,7 @@ $ metricsfetcher --broker-storage-query "avg:system.disk.free{service:kafka-1,de
 Next, topicmappr is ran with the new broker list and the `--placement` param switched from the default `count` method to `storage`, which makes decisions using the stored metrics data:
 
 ```
-$ topicmappr --rebuild-topic "test_topic" --brokers 6,7,8,9,10 --placement storage
+$ topicmappr rebuild-topics --topic "test_topic" --brokers 6,7,8,9,10 --placement storage
 ```
 
 Once applied, the topic will be migrated to the new broker set with the storage rebalance  in effect:
