@@ -7,14 +7,14 @@ Subsequent topicmappr runs should always produce the same output map (\*provided
 
 For instance, if all partitions for `test_topic` exist on brokers `1001,1002`, running topicmappr with the provided broker list `1001,1002,1003,1004` would be a no-op. An example that can be tested locally using a mock map:
 
-> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' --brokers=1001,1002 --use-meta=false
 
 ```
 Topics:
   test_topic
 
 Broker change summary:
-  Replacing 0, added 0, total count changed by 0
+  Replacing 0, added 0, missing 0, total count changed by 0
 
 Action:
   no-op
@@ -23,16 +23,16 @@ WARN:
   [none]
 
 Partition map changes:
-  test_topic p0: [1001 1002] -> [1001 1002]
-  test_topic p1: [1002 1001] -> [1002 1001]
-  test_topic p2: [1001 1002] -> [1001 1002]
-  test_topic p3: [1002 1001] -> [1002 1001]
+  test_topic p0: [1001 1002] -> [1001 1002] no-op
+  test_topic p1: [1002 1001] -> [1002 1001] no-op
+  test_topic p2: [1001 1002] -> [1001 1002] no-op
+  test_topic p3: [1002 1001] -> [1002 1001] no-op
 ...
 ```
 
 However if broker `1002` failed, we would exclude it from the list, indicating that those positions be filled with the best fitting broker in the list:
 
-> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1003,1004 -use-meta=false
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' --brokers=1001,1003,1004 --use-meta=false
 
 ```
 Topics:
@@ -40,10 +40,13 @@ Topics:
 
 Broker change summary:
   Broker 1002 marked for removal
-  Replacing 1, added 2, total count changed by 1
+  New broker 1003
+  New broker 1004
+  -
+  Replacing 1, added 2, missing 0, total count changed by 1
 
 Action:
-  Rebuild topic with 1 broker(s) marked for removal
+  Rebuild topic with 1 broker(s) marked for replacement
 
 WARN:
   [none]
@@ -60,41 +63,46 @@ Broker distribution:
   Broker 1001 - leader: 2, follower: 2, total: 4
   Broker 1003 - leader: 1, follower: 1, total: 2
   Broker 1004 - leader: 1, follower: 1, total: 2
-...
+
+New partition maps:
+  test_topic.json
 ```
 
 Essentially, if all brokers housing a topic are a subset of the provided list, nothing changes. The default action is to only fix what's broken.
 
 This can be overridden with the `--force-rebuild` option. This tells topicmappr to rebuild an ideal map from the broker list, discarding the current state of the topic:
 
-> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' -brokers=1001,1002,1003,1004 -use-meta=false --force-rebuild
+> $ topicmappr rebuild-topics --map-string '{"version":1,"partitions":[{"topic":"test_topic","partition":0,"replicas":[1001,1002]},{"topic":"test_topic","partition":1,"replicas":[1002,1001]},{"topic":"test_topic","partition":2,"replicas":[1001,1002]},{"topic":"test_topic","partition":3,"replicas":[1002,1001]}]}' --brokers=1001,1002,1003,1004 --use-meta=false --force-rebuild
 
 ```
 Topics:
   test_topic
 
 Broker change summary:
-  Replacing 0, added 2, total count changed by 2
+  New broker 1003
+  New broker 1004
+  -
+  Replacing 0, added 2, missing 0, total count changed by 2
 
 Action:
-  Expanding/rebalancing topic with 2 broker(s) (this is a no-op unless --force-rebuild is specified)
+  Expanding/rebalancing topic with 2 additional broker(s) (this is a no-op unless --force-rebuild is specified)
 
 WARN:
   [none]
 
 Partition map changes:
-  test_topic p0: [1001 1002] -> [1001 1002]
-  test_topic p1: [1002 1001] -> [1002 1001]
-  test_topic p2: [1001 1002] -> [1003 1004] replaced broker
-  test_topic p3: [1002 1001] -> [1004 1003] replaced broker
+  test_topic p0: [1001 1002] -> [1001 1002] no-op
+  test_topic p1: [1002 1001] -> [1002 1003] replaced broker
+  test_topic p2: [1001 1002] -> [1003 1001] replaced broker
+  test_topic p3: [1002 1001] -> [1004 1002] replaced broker
 
 Broker distribution:
   degree [min/max/avg]: 1/1/1.00 -> 1/3/2.00
   -
   Broker 1001 - leader: 1, follower: 1, total: 2
-  Broker 1002 - leader: 1, follower: 1, total: 2
+  Broker 1002 - leader: 1, follower: 2, total: 3
   Broker 1003 - leader: 1, follower: 1, total: 2
-  Broker 1004 - leader: 1, follower: 1, total: 2
+  Broker 1004 - leader: 1, follower: 0, total: 1
 ...
 ```
 
