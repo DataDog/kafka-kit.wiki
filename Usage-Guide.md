@@ -233,24 +233,27 @@ The storage placement strategy is tunable as to whether it biases for maximum pa
 
 Additionally, the --partition-size-factor (defaults to 1.0) flag allows placement decisions using increased or decreased partition sizes. For instance, if a topic were being migrated to a larger broker set with the intent of later increasing the topic retention by 50%, specifying --partition-size-factor 1.5 would multiply the partition size cost by 1.5x during bin-packing. This allows more accurate placement decisions and early storage exhaustion warnings. Similarly, a placement that accommodates for an eventual 50% reduction in retention could be configured by specifying --partition-size-factor 0.5.
 
-When using the storage placement strategy, an estimate of changes in free storage is printed in the topicmappr summary output, including the change in range spread and standard deviation of free storage across all referenced brokers:
+When using the storage placement strategy, an estimate of changes in free storage is printed in the topicmappr summary output, including the change in range, range spread and standard deviation of free storage across all referenced brokers:
 
 ```
 ...
-  Broker 1004 - leader: 2, follower: 13, total: 15
-  Broker 1005 - leader: 18, follower: 14, total: 32
-  Broker 1006 - leader: 18, follower: 14, total: 32
+  Broker 1015 - leader: 5, follower: 5, total: 10
+  Broker 1016 - leader: 6, follower: 6, total: 12
+  Broker 1017 - leader: 5, follower: 6, total: 11
+  Broker 1018 - leader: 5, follower: 4, total: 9
 
 Storage free change estimations:
-  Range Spread: 19.44% -> 0.37%
-  Standard Deviation: 65.23GB -> 1.27GB
+  range: 344.02GB -> 31.11GB
+  range spread: 42.44% -> 3.02%
+  std. deviation: 89.14GB -> 13.82GB
   -
-  Broker 1001: 1060.89 -> 986.55 (-74.35GB, -7.01%)
-  Broker 1002: 989.85 -> 988.45 (-1.40GB, -0.14%)
-  Broker 1003: 888.20 -> 986.16 (+97.95GB, 11.03%)
-  Broker 1004: 917.99 -> 985.60 (+67.61GB, 7.36%)
-  Broker 1005: 1007.89 -> 987.32 (-20.57GB, -2.04%)
-  Broker 1006: 1058.44 -> 989.20 (-69.24GB, -6.54%)
+  Broker 1002: 1130.20 -> 1030.99 (-99.21GB, -8.78%)
+  Broker 1003: 1061.89 -> 1058.72 (-3.17GB, -0.30%)
+  Broker 1005: 1005.35 -> 1037.43 (+32.08GB, 3.19%)
+  Broker 1006: 1135.51 -> 1056.87 (-78.65GB, -6.93%)
+  Broker 1009: 810.59 -> 1059.90 (+249.32GB, 30.76%)
+  Broker 1012: 1056.41 -> 1029.81 (-26.60GB, -2.52%)
+...
 ```
 
 The storage strategy requires complete metrics data in order to operate. Topicmappr will check for the following znodes as children of `/topicmappr` (configurable via `--zk-metrics-prefix`):
