@@ -331,6 +331,8 @@ Take note that optimal node degree is a function of both partition replica and b
 
 These procedures are presented as clear, quick references to common tasks and the associated commands. As a result, required but not immediately relevant inputs, such as the `--zk-addr` param, are excluded. Likewise, the wealth of detailed topicmappr output information for each task is excluded from the examples but will be available to the user at run time.
 
+Data replication occurs in most cases of the following operations. Check out [autothrottle](https://github.com/DataDog/kafka-kit/tree/master/cmd/autothrottle) to dynamically control the replication throttle rates.
+
 ## Repairing
 
 **Use case**: A topic experiences one or more broker failures resulting in incomplete ISRs.
