@@ -340,13 +340,13 @@ Topicmappr can be used to repair a topic no matter how it was previously managed
 **Procedure**: If `test_topic`were mapped to brokers `1,2,3` and `3` failed, the topic could be rebuilt with the replacement broker `4`:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,4
+$ topicmappr rebuild --topics test_topic --brokers 1,2,4
 ```
 
 Depending on previous partition counts held, it's possible that brokers `1` or `2` could also fill some of the previously held replicas for broker `3`. If it's desired to guarantee that only broker `4` does a 1:1 replacement for all replicas previously held by `3`, enable substitution affinity:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,4 --sub-affinity
+$ topicmappr rebuild --topics test_topic --brokers 1,2,4 --sub-affinity
 ```
 
 This is useful if the topic were previously storage balanced, which could result in an intentional imbalance by count of partition assignments per broker.
@@ -360,7 +360,7 @@ The replication factor for a topic can be changed without affecting any existing
 **Procedure**: If`test_topic` were currently configured with a replication factor of 2, it could be changed to a replication factor of 3 by providing the existing broker list and an updated `--replication` value:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,3 --replication 3
+$ topicmappr rebuild --topics test_topic --brokers 1,2,3 --replication 3
 ```
 
 This can also be used to normalize the replication factor for a topic with varying replication factors across partitions. If `test_topic` had many partitions with a replication factor of 3 but some partitions configured to 2, the above command would ensure that all partitions were consistent with a replication factor of 3.
@@ -376,7 +376,7 @@ Topicmappr provides two ways to scale a topic over more brokers:
 If `test_topic` were mapped to brokers `1, 2, 3`, we could scale to 5 brokers by providing an entirely new list of 5 brokers:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 4,5,6,7,8
+$ topicmappr rebuild --topics test_topic --brokers 4,5,6,7,8
 ```
 
 **In-place scaling procedure**: Provide topicmappr with a broker list that includes those already hosting the topic plus additional brokers. Run topicmappr with `--force-rebuild`. The advantage of this method is requiring fewer new brokers than a full migration scale out would require. If possible, it's recommended to temporarily reduce topic retention when doing in place scaling to avoid the risk of running a broker out of space.
@@ -384,7 +384,7 @@ $ topicmappr rebuild --topic test_topic --brokers 4,5,6,7,8
 If `test_topic` were mapped to brokers `1,2,3`, we could scale to 5 brokers in-place by providing 2 additional brokers with `--force-rebuild`:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,3,4,5 --force-rebuild
+$ topicmappr rebuild --topics test_topic --brokers 1,2,3,4,5 --force-rebuild
 ```
 
 ## Scaling Down
@@ -394,7 +394,7 @@ $ topicmappr rebuild --topic test_topic --brokers 1,2,3,4,5 --force-rebuild
 **Procedure**: If `test_topic` were mapped to brokers `1,2,3,4,5`, it could be scaled down by 2 brokers by excluding 2 from the broker list (topicmappr will automatically rebalance partitions over the remaining brokers):
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,3
+$ topicmappr rebuild --topics test_topic --brokers 1,2,3
 ```
 
 ## Partition Count Rebalancing
@@ -406,7 +406,7 @@ A topic may have been previously mapped in way that yields uneven partition owne
 **Procedure**: If `test_topic` were mapped to brokers `1,2,3`, optimum partition ownership, leadership and replica distribution can be ensured by passing the current configuration in unchanged with the`--force-rebuild` option:
 
 ```
-$ topicmappr rebuild --topic test_topic --brokers 1,2,3 --force-rebuild
+$ topicmappr rebuild --topics test_topic --brokers 1,2,3 --force-rebuild
 ```
 
 ## Storage Rebalancing
@@ -428,7 +428,7 @@ $ metricsfetcher --broker-storage-query "avg:system.disk.free{service:kafka-1,de
 Next, topicmappr is ran with the new broker list and the `--placement` param switched from the default `count` method to `storage`, which makes decisions using the stored metrics data:
 
 ```
-$ topicmappr rebuild --topic "test_topic" --brokers 6,7,8,9,10 --placement storage
+$ topicmappr rebuild --topics "test_topic" --brokers 6,7,8,9,10 --placement storage
 ```
 
 Once applied, the topic will be migrated to the new broker set with the storage rebalance  in effect:
