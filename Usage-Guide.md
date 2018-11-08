@@ -333,6 +333,10 @@ These procedures are presented as clear, quick references to common tasks and th
 
 Data replication occurs in most cases of the following operations. Check out [autothrottle](https://github.com/DataDog/kafka-kit/tree/master/cmd/autothrottle) to dynamically control the replication throttle rates.
 
+## Partial Storage Rebalancing
+
+Docs pending for the new `rebalance` command.
+
 ## Repairing
 
 **Use case**: A topic experiences one or more broker failures resulting in incomplete ISRs.
