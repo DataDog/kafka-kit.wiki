@@ -335,7 +335,7 @@ Data replication occurs in most cases of the following operations. Check out [au
 
 ## Partial Storage Rebalancing
 
-Docs pending for the new `rebalance` command.
+Docs pending for the new [rebalance](https://github.com/DataDog/kafka-kit/pull/201) command.
 
 ## Repairing
 
@@ -416,6 +416,8 @@ $ topicmappr rebuild --topics test_topic --brokers 1,2,3 --force-rebuild
 ```
 
 ## Storage Rebalancing
+
+NOTE: this is a 'full storage rebalance' and moves all partitions. See [Partial Storage Rebalancing](https://github.com/DataDog/kafka-kit/wiki/Usage-Guide#partial-storage-rebalancing) section for limited movement of partitions from the most to least utilized brokers by storage.
 
 **Use case**: Ensuring even topic storage utilization over a set of brokers.
 
