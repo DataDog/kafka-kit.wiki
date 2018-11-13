@@ -335,10 +335,6 @@ These procedures are presented as clear, quick references to common tasks and th
 
 Data replication occurs in most cases of the following operations. Check out [autothrottle](https://github.com/DataDog/kafka-kit/tree/master/cmd/autothrottle) to dynamically control the replication throttle rates.
 
-## Partial Storage Rebalancing
-
-Docs pending for the new [rebalance](https://github.com/DataDog/kafka-kit/pull/201) command.
-
 ## Repairing
 
 **Use case**: A topic experiences one or more broker failures resulting in incomplete ISRs.
@@ -419,7 +415,7 @@ $ topicmappr rebuild --topics test_topic --brokers 1,2,3 --force-rebuild
 
 ## Storage Rebalancing
 
-NOTE: this is a 'full storage rebalance' and moves all partitions. See [Partial Storage Rebalancing](https://github.com/DataDog/kafka-kit/wiki/Usage-Guide#partial-storage-rebalancing) section for limited movement of partitions from the most to least utilized brokers by storage.
+NOTE: this is a 'full storage rebalance' and moves all partitions. See the [rebalance](https://github.com/DataDog/kafka-kit/wiki/rebalance-command) command for limited movement of partitions from the most to least utilized brokers.
 
 **Use case**: Ensuring even topic storage utilization over a set of brokers.
 
