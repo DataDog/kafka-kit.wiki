@@ -22,7 +22,7 @@ The `--tolerance` flag specifies specifies limits on how much data can be moved 
 
 All partition movement planning halts when all offload targets have no possible relocations to schedule. An plan result and partition map are then printed out.
 
-# Example
+## Example
 
 Fetching up-to-date metrics data with [metricsfetcher](https://github.com/DataDog/kafka-kit/tree/master/cmd/metricsfetcher):
 
@@ -302,3 +302,22 @@ Storage free change estimations:
 New partition maps:
   test-topic.json
 ```
+
+## Troubleshooting
+
+Enabling `--verbose` will give per offload target, per partition placement decision information.
+
+### An offload target will not list any partitions scheduled for relocation:
+
+- It has few, large partitions and even the smallest one available would free up too much storage on the source or consume too much on any destination.
+- All partitions examined were too large to find an optimal relocation. Increasing the `--partition-limit` flag beyond the default of 30 increases the likelihood of finding a possible relocation (if the broker holds more than 30 partitions).
+- No suitable destination brokers have enough free storage. Possible actions:
+  - adding additional brokers to the congested `rack.id` locality
+  - disabling locality scoping (`--locality-scoped=false`)
+  - relaxing the `--tolerance` (this may result in poor storage free range spread)
+
+### Storage utilization range isn't improving
+
+The storage range is a key metric in improving storage balance. Sometimes this can be a result of offload targets being unable to schedule relocations (see above). In other cases, changing the `--tolerance` up or down in 0.02 increments can improve results. This could require trial and error because no single tolerance value (which sets source and destination broker high/low storage limits) is universally optimal. Factors such as partition counts, distribution, sizes, broker counts, replica locality and other constraints make this a difficult problem to optimize for.
+
+Likewise, which brokers to target for offloading is an influencing factor. Larger `--storage-threshold` values (such as the default 20%) are intended to target outlier brokers. If balance is somewhat good to begin with, lower values (such as 5% in the example) can be used to target more brokers, which opens more opportunity for improved balance. At some point, it may be best to use the rebuild command with the [storage placement](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#storage) functionality and just build a storage optimal map from scratch on a new set of target brokers.
