@@ -20,6 +20,8 @@ Use "topicmappr [command] --help" for more information about a command.
 
 # Rebuild
 
+[Docs](https://github.com/DataDog/kafka-kit/wiki/Rebuild-command)
+
 `rebuild` is used for:
 - replacing brokers
 - removing brokers
@@ -27,5 +29,7 @@ Use "topicmappr [command] --help" for more information about a command.
 - building optimized shard placements from scratch (by partition count or by storage bin-packing)
 
 # Rebalance
+
+[Docs](https://github.com/DataDog/kafka-kit/wiki/Rebalance-command)
 
 In contrast to storage rebalancing in `rebuild` (which requires that 100% of partitions for a targeted topic are relocated), `rebalance` is used for partial partition rebalancing from most to least storage utilized brokers.
