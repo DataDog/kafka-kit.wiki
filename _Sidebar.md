@@ -1,4 +1,4 @@
 **Documentation**
 
 * [[Usage Guide]]
-* [[Internals]]
+* [[Rebuild command]]
