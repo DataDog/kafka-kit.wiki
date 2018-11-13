@@ -27,6 +27,7 @@ Use "topicmappr [command] --help" for more information about a command.
 - removing brokers
 - adding brokers
 - building optimized shard placements from scratch (by partition count or by storage bin-packing)
+- changing replication factors
 
 # Rebalance
 
