@@ -410,6 +410,12 @@ $ topicmappr rebuild --topics test_topic --brokers 1,2,3,4,5 --force-rebuild
 $ topicmappr rebuild --topics test_topic --brokers 1,2,3
 ```
 
+Scaling down also supports storage bin-packing; partitions located on brokers marked for removal can be targeted to remaining brokers by storage free space and partition size. See the [Storage Rebalancing](#storage-rebalancing) section for reference. The scale down procedure is the same except that brokers targeted for removal are simply omitted from the list. The above example would become:
+
+```
+$ topicmappr rebuild --topics test_topic --brokers 1,2,3 --placement storage
+```
+
 ## Partition Count Rebalancing
 
 **Use case**: Ensuring maximum balance and distribution of partition replicas and leadership over a set of brokers by count.
@@ -428,7 +434,7 @@ NOTE: this is a 'full storage rebalance' and moves all partitions. See the [reba
 
 **Use case**: Ensuring even topic storage utilization over a set of brokers.
 
-Storage Rebalancing is performed using an algorithm based first-fit descending bin-packing and requires both metrics data on partition sizes and broker storage. See the [Storage Placemnt](#storage) section along with the [metricsfetcher](https://github.com/DataDog/topicmappr/tree/master/cmd/metricsfetcher) reference tool for further details. Storage rebalancing can be done in-place or over new brokers in a similar fashion to [Scaling Up](#scaling-up) with the same tradeoffs (an in-place rebalance can be performed with the following procedure by maintaining the existing broker list and including the `--force-rebuild` option). A procedure using metricsfetcher and a new broker list will be described here.
+Storage Rebalancing is performed using an algorithm based first-fit descending bin-packing and requires both metrics data on partition sizes and broker storage. See the [Storage Placement](#storage) section along with the [metricsfetcher](https://github.com/DataDog/topicmappr/tree/master/cmd/metricsfetcher) reference tool for further details. Storage rebalancing can be done in-place or over new brokers in a similar fashion to [Scaling Up](#scaling-up) with the same tradeoffs (an in-place rebalance can be performed with the following procedure by maintaining the existing broker list and including the `--force-rebuild` option). A procedure using metricsfetcher and a new broker list will be described here.
 
 **Procedure**: If `test_topic` were mapped over brokers `1,2,3,4,5` in a way that lead to high storage utilization on some brokers and low utilization other brokers, a storage-balanced mapping can be generated for the new set of brokers `6,7,8,9,10`. When the mapping is applied, `test_topic` will be moved to the new broker set in a way that ensures even storage balance across brokers while honoring locality (`rack.id`) placement constraints.
 
