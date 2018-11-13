@@ -1,9 +1,18 @@
 # Rebuild
 
 Jump to [Common Topic Operations](#common-topic-operations)
+
 # Primer: How Mapping Works
 
-Currently, all topicmappr actions are performed through the `rebuild` command. The primary input is a reference of topics to rebuild (either looked up in ZooKeeper by topic name via `--topics` or provided literally as JSON via `--map-string` flags) and a list of brokers (via the the `--brokers` flag). Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
+`rebuild` is used for:
+- replacing brokers
+- removing brokers (scaling down or preparing a broker to be decommissioned)
+- adding brokers (scaling up or replacing one broker with two or more brokers)
+- isolating one or more topics to a specific set of brokers
+- building optimized shard placements from scratch (by partition count or by storage bin-packing)
+- changing replication factors
+
+The primary input is a reference of topics to rebuild (either looked up in ZooKeeper by topic name via `--topics` or provided literally as JSON via `--map-string` flags) and a list of brokers (via the the `--brokers` flag). Topicmappr builds a partition placement map that ensures that the referenced topics are mapped to the listed brokers. The output is a `kafka-reassign-partitions.sh` compatible JSON file for each referenced topic that could then be executed.
 
 Subsequent topicmappr runs should always produce the same output map (\*provided the same input; a change in topic state in ZooKeeper would be a different input). In order to minimize movement, topicmappr by default only maps a partition to a new broker if an existing broker isn't provided in the broker list or wasn't found in ZooKeeper.
 
