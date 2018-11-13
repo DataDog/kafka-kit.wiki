@@ -1,5 +1,5 @@
 **Documentation**
 
-* [[Usage Guide]]
-* [[Rebuild command]]
-* [[Rebalance command]]
+* [[Topicmappr Usage Guide]]
+* [[topicmappr rebuild]]
+* [[topicmappr rebalance]]
