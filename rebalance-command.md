@@ -303,6 +303,10 @@ New partition maps:
   test-topic.json
 ```
 
+Results after applying `test-topic.json` (red bars indicate start, finish events from [autothrottle](https://github.com/DataDog/kafka-kit/tree/master/cmd/autothrottle)):
+
+![](https://user-images.githubusercontent.com/4108044/48511187-4685da00-e813-11e8-92d3-1957b1c96f6b.png)
+
 ## Troubleshooting
 
 Enabling `--verbose` will give per offload target, per partition placement decision information.
