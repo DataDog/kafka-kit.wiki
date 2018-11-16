@@ -22,7 +22,7 @@ The `--tolerance` flag specifies specifies limits on how much data can be moved 
 
 All partition movement planning halts when all offload targets have no possible relocations to schedule. An plan result and partition map are then printed out.
 
-## Example
+## Rebalancing Example
 
 Fetching up-to-date metrics data with [metricsfetcher](https://github.com/DataDog/kafka-kit/tree/master/cmd/metricsfetcher):
 
@@ -306,6 +306,20 @@ New partition maps:
 Results after applying `test-topic.json` (red bars indicate start, finish events from [autothrottle](https://github.com/DataDog/kafka-kit/tree/master/cmd/autothrottle)):
 
 ![](https://user-images.githubusercontent.com/4108044/48511187-4685da00-e813-11e8-92d3-1957b1c96f6b.png)
+
+## Scaling Example
+
+The rebalance command can effectively be used for scaling a topic incrementally (introducing new brokers in addition to existing brokers). This is done by providing the existing brokers list hosting a topic along with additional brokers.
+
+The default `--storage-threshold` of `0.2` is best suited for targeting moderate to extreme outlier brokers in a normal rebalance scenario. In a scaling scenario, it is likely desired to draw partitions from most or all of the original brokers to relocate to the newly provided brokers.
+
+There's several ways to do this: 
+
+- setting an explicit `--storage-threshold-gb` value
+- lowering the `--storage-threshold` value
+- setting `--storage-threshold` to `0` to automatically target all original brokers
+
+If a scale up is intended that will target all original brokers, it's highly recommended to add an equal number of brokers per `rack.id` used. Otherwise, brokers will not be able to schedule relocations unless `--locality-scoped` is set to `false`.
 
 ## Troubleshooting
 
