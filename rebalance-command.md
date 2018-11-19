@@ -40,7 +40,7 @@ Running rebuild for "test-topic" and providing all of the brokers "test-topic" p
 
 ```
 $ topicmappr rebalance --topics "test-topic" --brokers 1200,1201,1202,1203,1205,1208,1209,1211,1212,1213,1214,1215,1216,1217,12
-20,1223,1224,1225,1234,1235,1236,1247,1254,1255,1256,1267,1376 --storage-threshold 0.05 --tolerance 0.2
+20,1223,1224,1225,1234,1235,1236,1247,1254,1255,1256,1267,1376 --storage-threshold 0.05 --tolerance 0.2 | grep -v no-op
 
 Topics:
   test-topic
@@ -106,134 +106,15 @@ Broker 1256 relocations planned:
   [none]
 
 Partition map changes:
-  test-topic p0: [1255 1217] -> [1255 1217] no-op
-  test-topic p1: [1267 1205] -> [1267 1205] no-op
-  test-topic p2: [1213 1256] -> [1213 1256] no-op
-  test-topic p3: [1205 1236] -> [1205 1236] no-op
-  test-topic p4: [1256 1202] -> [1256 1202] no-op
-  test-topic p5: [1223 1211] -> [1223 1211] no-op
-  test-topic p6: [1247 1212] -> [1247 1212] no-op
-  test-topic p7: [1256 1202] -> [1256 1202] no-op
-  test-topic p8: [1215 1234] -> [1215 1234] no-op
-  test-topic p9: [1220 1235] -> [1220 1235] no-op
-  test-topic p10: [1217 1223] -> [1217 1223] no-op
-  test-topic p11: [1212 1225] -> [1212 1225] no-op
-  test-topic p12: [1223 1254] -> [1223 1254] no-op
-  test-topic p13: [1220 1235] -> [1220 1235] no-op
-  test-topic p14: [1211 1223] -> [1211 1223] no-op
-  test-topic p15: [1225 1209] -> [1225 1209] no-op
-  test-topic p16: [1202 1215] -> [1202 1215] no-op
-  test-topic p17: [1376 1255] -> [1376 1255] no-op
-  test-topic p18: [1201 1267] -> [1201 1267] no-op
-  test-topic p19: [1211 1223] -> [1211 1223] no-op
   test-topic p20: [1255 1203] -> [1235 1203] replaced broker
-  test-topic p21: [1254 1225] -> [1254 1225] no-op
   test-topic p22: [1211 1212] -> [1211 1208] replaced broker
-  test-topic p23: [1209 1256] -> [1209 1256] no-op
-  test-topic p24: [1208 1220] -> [1208 1220] no-op
-  test-topic p25: [1215 1234] -> [1215 1234] no-op
-  test-topic p26: [1217 1234] -> [1217 1234] no-op
-  test-topic p27: [1236 1223] -> [1236 1223] no-op
-  test-topic p28: [1203 1247] -> [1203 1247] no-op
-  test-topic p29: [1214 1217] -> [1214 1217] no-op
-  test-topic p30: [1217 1214] -> [1217 1214] no-op
-  test-topic p31: [1217 1201] -> [1217 1201] no-op
-  test-topic p32: [1203 1247] -> [1203 1247] no-op
-  test-topic p33: [1224 1216] -> [1224 1216] no-op
-  test-topic p34: [1209 1256] -> [1209 1256] no-op
-  test-topic p35: [1224 1223] -> [1224 1223] no-op
-  test-topic p36: [1225 1209] -> [1225 1209] no-op
   test-topic p37: [1217 1214] -> [1217 1213] replaced broker
-  test-topic p38: [1256 1202] -> [1256 1202] no-op
-  test-topic p39: [1267 1205] -> [1267 1205] no-op
-  test-topic p40: [1224 1216] -> [1224 1216] no-op
-  test-topic p41: [1201 1267] -> [1201 1267] no-op
-  test-topic p42: [1255 1225] -> [1255 1225] no-op
-  test-topic p43: [1213 1256] -> [1213 1256] no-op
-  test-topic p44: [1220 1235] -> [1220 1235] no-op
-  test-topic p45: [1201 1267] -> [1201 1267] no-op
-  test-topic p46: [1203 1247] -> [1203 1247] no-op
-  test-topic p47: [1234 1376] -> [1234 1376] no-op
-  test-topic p48: [1376 1203] -> [1376 1203] no-op
-  test-topic p49: [1267 1205] -> [1267 1205] no-op
-  test-topic p50: [1247 1224] -> [1247 1224] no-op
-  test-topic p51: [1212 1201] -> [1212 1201] no-op
-  test-topic p52: [1254 1217] -> [1254 1217] no-op
-  test-topic p53: [1211 1208] -> [1211 1208] no-op
-  test-topic p54: [1209 1224] -> [1209 1224] no-op
-  test-topic p55: [1205 1236] -> [1205 1236] no-op
-  test-topic p56: [1213 1256] -> [1213 1256] no-op
-  test-topic p57: [1235 1200] -> [1235 1200] no-op
-  test-topic p58: [1212 1201] -> [1212 1201] no-op
   test-topic p59: [1236 1214] -> [1236 1213] replaced broker
-  test-topic p60: [1255 1203] -> [1255 1203] no-op
-  test-topic p61: [1209 1215] -> [1209 1215] no-op
-  test-topic p62: [1247 1224] -> [1247 1224] no-op
-  test-topic p63: [1224 1255] -> [1224 1255] no-op
-  test-topic p64: [1214 1225] -> [1214 1225] no-op
-  test-topic p65: [1212 1211] -> [1212 1211] no-op
-  test-topic p66: [1214 1211] -> [1214 1211] no-op
-  test-topic p67: [1200 1213] -> [1200 1213] no-op
-  test-topic p68: [1211 1208] -> [1211 1208] no-op
-  test-topic p69: [1215 1203] -> [1215 1203] no-op
-  test-topic p70: [1254 1216] -> [1254 1216] no-op
-  test-topic p71: [1202 1215] -> [1202 1215] no-op
-  test-topic p72: [1236 1254] -> [1236 1254] no-op
-  test-topic p73: [1220 1235] -> [1220 1235] no-op
-  test-topic p74: [1247 1212] -> [1247 1212] no-op
   test-topic p75: [1225 1209] -> [1216 1209] replaced broker
-  test-topic p76: [1215 1234] -> [1215 1234] no-op
-  test-topic p77: [1216 1255] -> [1216 1255] no-op
-  test-topic p78: [1205 1236] -> [1205 1236] no-op
-  test-topic p79: [1208 1220] -> [1208 1220] no-op
-  test-topic p80: [1234 1376] -> [1234 1376] no-op
-  test-topic p81: [1376 1208] -> [1376 1208] no-op
-  test-topic p82: [1234 1376] -> [1234 1376] no-op
-  test-topic p83: [1223 1234] -> [1223 1234] no-op
-  test-topic p84: [1256 1202] -> [1256 1202] no-op
-  test-topic p85: [1216 1203] -> [1216 1203] no-op
-  test-topic p86: [1202 1216] -> [1202 1216] no-op
-  test-topic p87: [1254 1217] -> [1254 1217] no-op
-  test-topic p88: [1234 1376] -> [1234 1376] no-op
-  test-topic p89: [1223 1254] -> [1223 1254] no-op
-  test-topic p90: [1216 1214] -> [1216 1214] no-op
-  test-topic p91: [1202 1215] -> [1202 1215] no-op
-  test-topic p92: [1267 1205] -> [1267 1205] no-op
-  test-topic p93: [1200 1213] -> [1200 1213] no-op
-  test-topic p94: [1223 1254] -> [1223 1254] no-op
-  test-topic p95: [1208 1220] -> [1208 1220] no-op
-  test-topic p96: [1225 1209] -> [1225 1209] no-op
-  test-topic p97: [1235 1200] -> [1235 1200] no-op
-  test-topic p98: [1200 1213] -> [1200 1213] no-op
-  test-topic p99: [1203 1247] -> [1203 1247] no-op
-  test-topic p100: [1267 1205] -> [1267 1205] no-op
-  test-topic p101: [1220 1235] -> [1220 1235] no-op
-  test-topic p102: [1216 1255] -> [1216 1255] no-op
-  test-topic p103: [1376 1214] -> [1376 1214] no-op
-  test-topic p104: [1202 1215] -> [1202 1215] no-op
-  test-topic p105: [1209 1224] -> [1209 1224] no-op
-  test-topic p106: [1255 1225] -> [1255 1225] no-op
-  test-topic p107: [1205 1236] -> [1205 1236] no-op
-  test-topic p108: [1235 1200] -> [1235 1200] no-op
-  test-topic p109: [1200 1213] -> [1200 1213] no-op
-  test-topic p110: [1254 1255] -> [1254 1255] no-op
-  test-topic p111: [1213 1201] -> [1213 1201] no-op
-  test-topic p112: [1236 1208] -> [1236 1208] no-op
-  test-topic p113: [1224 1216] -> [1224 1216] no-op
-  test-topic p114: [1256 1202] -> [1256 1202] no-op
-  test-topic p115: [1201 1267] -> [1201 1267] no-op
-  test-topic p116: [1205 1236] -> [1205 1236] no-op
   test-topic p117: [1203 1247] -> [1200 1247] replaced broker
   test-topic p118: [1247 1224] -> [1247 1220] replaced broker
   test-topic p119: [1225 1209] -> [1225 1235] replaced broker
-  test-topic p120: [1376 1212] -> [1376 1212] no-op
-  test-topic p121: [1234 1376] -> [1234 1376] no-op
-  test-topic p122: [1208 1220] -> [1208 1220] no-op
-  test-topic p123: [1214 1217] -> [1214 1217] no-op
-  test-topic p124: [1215 1212] -> [1215 1212] no-op
   test-topic p125: [1212 1211] -> [1212 1236] replaced broker
-  test-topic p126: [1214 1211] -> [1214 1211] no-op
-  test-topic p127: [1216 1254] -> [1216 1254] no-op
 
 Broker distribution:
   degree [min/max/avg]: 2/7/4.30 -> 2/7/4.81
