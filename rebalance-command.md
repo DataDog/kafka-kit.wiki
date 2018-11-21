@@ -196,10 +196,235 @@ The default `--storage-threshold` of `0.2` is best suited for targeting moderate
 
 There's several ways to do this: 
 
+- setting `--storage-threshold` to `0` to automatically target all original brokers (preferred)
 - setting an explicit `--storage-threshold-gb` value
 - lowering the `--storage-threshold` value
 
 If a scale up is intended that will target all original brokers, it's highly recommended to add an equal number of brokers per `rack.id` used. Otherwise, brokers will not be able to schedule relocations unless `--locality-scoped` is set to `false`.
+
+Lastly, it's likely that a non-default `--tolerance` value will be optimal. In testing, scaling an existing broker pool that was mostly in balance showed optimal partition placement with a tolerance value of `0.02`.
+
+Example running a scale up where the broker list includes the original 18 brokers a topic was mapped to with an additional 6 new brokers:
+
+```
+$ topicmappr rebalance --topics test-topic --brokers 1652,1653,1654,1655,1656,1657,1658,1659,1660,1661,1662,1663,1664,1665,1666,1667,1668,1669,1670,1671,1672,1673,1674,1675 --storage-threshold 0 --tolerance 0.02 | grep -v no-op
+
+Topics:
+  test-topic
+
+Validating broker list:
+  New broker 1670
+  New broker 1675
+  New broker 1671
+  New broker 1673
+  New broker 1674
+  New broker 1672
+  -
+  6 additional brokers added
+  -
+  OK
+
+Rebalance parameters:
+  Free storage mean, harmonic mean: 2319.90GB, 2170.92GB
+  Broker free storage limits (with a 2.00% tolerance from mean):
+    Sources limited to <= 2366.29GB
+    Destinations limited to >= 2273.50GB
+
+Brokers targeted for partition offloading (>= 0.00% threshold below hmean):
+  1652
+  1653
+  1654
+  1655
+  1656
+  1657
+  1658
+  1659
+  1660
+  1661
+  1662
+  1663
+  1664
+  1665
+  1666
+  1667
+  1668
+  1669
+
+Broker 1660 relocations planned:
+    [191.10GB] test-topic p17 -> 1671
+    [181.75GB] test-topic p67 -> 1674
+    [176.98GB] test-topic p13 -> 1671
+
+Broker 1659 relocations planned:
+    [181.50GB] test-topic p69 -> 1674
+    [168.80GB] test-topic p10 -> 1671
+    [155.98GB] test-topic p15 -> 1674
+
+Broker 1661 relocations planned:
+    [202.70GB] test-topic p8 -> 1674
+    [184.24GB] test-topic p70 -> 1674
+
+Broker 1653 relocations planned:
+    [162.43GB] test-topic p7 -> 1673
+    [158.50GB] test-topic p65 -> 1675
+    [116.04GB] test-topic p39 -> 1675
+
+Broker 1667 relocations planned:
+    [181.61GB] test-topic p16 -> 1672
+    [172.74GB] test-topic p11 -> 1670
+    [98.39GB] test-topic p118 -> 1670
+
+Broker 1664 relocations planned:
+    [216.87GB] test-topic p18 -> 1671
+    [151.79GB] test-topic p19 -> 1671
+
+Broker 1658 relocations planned:
+    [184.24GB] test-topic p70 -> 1675
+    [181.75GB] test-topic p67 -> 1673
+
+Broker 1657 relocations planned:
+    [216.87GB] test-topic p18 -> 1673
+    [202.79GB] test-topic p68 -> 1675
+
+Broker 1654 relocations planned:
+    [181.50GB] test-topic p69 -> 1675
+    [178.05GB] test-topic p6 -> 1673
+    [57.76GB] test-topic p96 -> 1673
+
+Broker 1668 relocations planned:
+    [191.10GB] test-topic p17 -> 1670
+    [178.05GB] test-topic p6 -> 1672
+
+Broker 1662 relocations planned:
+    [149.87GB] test-topic p14 -> 1674
+    [142.93GB] test-topic p56 -> 1674
+
+Broker 1666 relocations planned:
+    [202.79GB] test-topic p68 -> 1672
+    [154.61GB] test-topic p73 -> 1670
+    [45.10GB] test-topic p45 -> 1672
+
+Broker 1669 relocations planned:
+    [190.34GB] test-topic p12 -> 1670
+    [168.56GB] test-topic p66 -> 1672
+
+Broker 1655 relocations planned:
+    [202.70GB] test-topic p8 -> 1675
+    [168.56GB] test-topic p66 -> 1673
+
+Broker 1663 relocations planned:
+    [155.98GB] test-topic p15 -> 1670
+    [142.54GB] test-topic p5 -> 1670
+    [57.76GB] test-topic p96 -> 1672
+
+Broker 1656 relocations planned:
+    [190.34GB] test-topic p12 -> 1673
+    [157.66GB] test-topic p9 -> 1675
+
+Broker 1665 relocations planned:
+    [157.66GB] test-topic p9 -> 1672
+    [149.70GB] test-topic p57 -> 1672
+
+Broker 1652 relocations planned:
+    [172.74GB] test-topic p11 -> 1671
+    [111.72GB] test-topic p59 -> 1671
+
+Partition map changes:
+  test-topic p5: [1663 1655] -> [1670 1655] replaced broker
+  test-topic p6: [1654 1668] -> [1673 1672] replaced broker
+  test-topic p7: [1653 1669] -> [1673 1669] replaced broker
+  test-topic p8: [1655 1661] -> [1675 1674] replaced broker
+  test-topic p9: [1656 1665] -> [1675 1672] replaced broker
+  test-topic p10: [1667 1659] -> [1667 1671] replaced broker
+  test-topic p11: [1652 1667] -> [1671 1670] replaced broker
+  test-topic p12: [1669 1656] -> [1670 1673] replaced broker
+  test-topic p13: [1660 1654] -> [1671 1654] replaced broker
+  test-topic p14: [1657 1662] -> [1657 1674] replaced broker
+  test-topic p15: [1659 1663] -> [1674 1670] replaced broker
+  test-topic p16: [1661 1667] -> [1661 1672] replaced broker
+  test-topic p17: [1668 1660] -> [1670 1671] replaced broker
+  test-topic p18: [1664 1657] -> [1671 1673] replaced broker
+  test-topic p19: [1666 1664] -> [1666 1671] replaced broker
+  test-topic p39: [1665 1653] -> [1665 1675] replaced broker
+  test-topic p45: [1656 1666] -> [1656 1672] replaced broker
+  test-topic p56: [1658 1662] -> [1658 1674] replaced broker
+  test-topic p57: [1665 1660] -> [1672 1660] replaced broker
+  test-topic p59: [1663 1652] -> [1663 1671] replaced broker
+  test-topic p65: [1652 1653] -> [1652 1675] replaced broker
+  test-topic p66: [1669 1655] -> [1672 1673] replaced broker
+  test-topic p67: [1660 1658] -> [1674 1673] replaced broker
+  test-topic p68: [1657 1666] -> [1675 1672] replaced broker
+  test-topic p69: [1659 1654] -> [1674 1675] replaced broker
+  test-topic p70: [1661 1658] -> [1674 1675] replaced broker
+  test-topic p73: [1666 1660] -> [1670 1660] replaced broker
+  test-topic p96: [1654 1663] -> [1673 1672] replaced broker
+  test-topic p118: [1667 1664] -> [1670 1664] replaced broker
+
+Broker distribution:
+  degree [min/max/avg]: 7/11/8.89 -> 4/10/7.92
+  -
+  Broker 1652 - leader: 6, follower: 6, total: 12
+  Broker 1653 - leader: 6, follower: 5, total: 11
+  Broker 1654 - leader: 5, follower: 6, total: 11
+  Broker 1655 - leader: 6, follower: 6, total: 12
+  Broker 1656 - leader: 6, follower: 6, total: 12
+  Broker 1657 - leader: 6, follower: 6, total: 12
+  Broker 1658 - leader: 7, follower: 5, total: 12
+  Broker 1659 - leader: 5, follower: 7, total: 12
+  Broker 1660 - leader: 5, follower: 6, total: 11
+  Broker 1661 - leader: 6, follower: 6, total: 12
+  Broker 1662 - leader: 7, follower: 6, total: 13
+  Broker 1663 - leader: 6, follower: 5, total: 11
+  Broker 1664 - leader: 7, follower: 5, total: 12
+  Broker 1665 - leader: 6, follower: 6, total: 12
+  Broker 1666 - leader: 7, follower: 5, total: 12
+  Broker 1667 - leader: 6, follower: 5, total: 11
+  Broker 1668 - leader: 6, follower: 6, total: 12
+  Broker 1669 - leader: 5, follower: 8, total: 13
+  Broker 1670 - leader: 5, follower: 2, total: 7
+  Broker 1671 - leader: 3, follower: 4, total: 7
+  Broker 1672 - leader: 2, follower: 6, total: 8
+  Broker 1673 - leader: 3, follower: 4, total: 7
+  Broker 1674 - leader: 4, follower: 3, total: 7
+  Broker 1675 - leader: 3, follower: 4, total: 7
+
+Storage free change estimations:
+  range: 330.33GB -> 149.22GB
+  range spread: 19.12% -> 6.70%
+  std. deviation: 79.92GB -> 38.49GB
+  -
+  Broker 1652: 2057.61 -> 2342.07 (+284.46GB, 13.82%)
+  Broker 1653: 1894.79 -> 2331.75 (+436.96GB, 23.06%)
+  Broker 1654: 1943.69 -> 2361.00 (+417.31GB, 21.47%)
+  Broker 1655: 1969.27 -> 2340.53 (+371.26GB, 18.85%)
+  Broker 1656: 2007.44 -> 2355.43 (+347.99GB, 17.34%)
+  Broker 1657: 1943.51 -> 2363.17 (+419.65GB, 21.59%)
+  Broker 1658: 1941.90 -> 2307.89 (+365.99GB, 18.85%)
+  Broker 1659: 1778.32 -> 2284.60 (+506.28GB, 28.47%)
+  Broker 1660: 1727.29 -> 2277.11 (+549.82GB, 31.83%)
+  Broker 1661: 1841.17 -> 2228.11 (+386.94GB, 21.02%)
+  Broker 1662: 1957.37 -> 2250.16 (+292.79GB, 14.96%)
+  Broker 1663: 2005.48 -> 2361.76 (+356.28GB, 17.77%)
+  Broker 1664: 1921.78 -> 2290.43 (+368.65GB, 19.18%)
+  Broker 1665: 2021.37 -> 2328.72 (+307.35GB, 15.21%)
+  Broker 1666: 1958.24 -> 2360.74 (+402.50GB, 20.55%)
+  Broker 1667: 1903.49 -> 2356.23 (+452.73GB, 23.78%)
+  Broker 1668: 1948.37 -> 2317.52 (+369.15GB, 18.95%)
+  Broker 1669: 1958.26 -> 2317.16 (+358.89GB, 18.33%)
+  Broker 1670: 3483.02 -> 2377.33 (-1105.69GB, -31.75%)
+  Broker 1671: 3483.02 -> 2293.05 (-1189.97GB, -34.16%)
+  Broker 1672: 3483.02 -> 2341.81 (-1141.22GB, -32.77%)
+  Broker 1673: 3483.02 -> 2327.28 (-1155.75GB, -33.18%)
+  Broker 1674: 3483.02 -> 2284.06 (-1198.97GB, -34.42%)
+  Broker 1675: 3483.02 -> 2279.61 (-1203.42GB, -34.55%)
+
+New partition maps:
+  test-topic.json
+```
+
+After applying the map:
+
+![screen shot 2018-11-21 at 12 26 37 pm](https://user-images.githubusercontent.com/4108044/48864104-c5859000-ed88-11e8-81e9-ab2fc556e293.png)
 
 ## Troubleshooting
 
