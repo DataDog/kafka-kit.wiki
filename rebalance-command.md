@@ -198,7 +198,6 @@ There's several ways to do this:
 
 - setting an explicit `--storage-threshold-gb` value
 - lowering the `--storage-threshold` value
-- setting `--storage-threshold` to `0` to automatically target all original brokers
 
 If a scale up is intended that will target all original brokers, it's highly recommended to add an equal number of brokers per `rack.id` used. Otherwise, brokers will not be able to schedule relocations unless `--locality-scoped` is set to `false`.
 
