@@ -384,6 +384,8 @@ This can also be used to normalize the replication factor for a topic with varyi
 
 See the [rebalance](https://github.com/DataDog/kafka-kit/wiki/rebalance-command) command for an alternative (and generally recommended) scaling procedure.
 
+The following scaling examples show count based placement. It's possible to simultaneously scale and perform a storage balancing across brokers. See the [storage rebalancing](https://github.com/DataDog/kafka-kit/wiki/Rebuild-command#storage-rebalancing) section.
+
 Topicmappr provides two ways to scale a topic over more brokers:
 
 **Full migration procedure**: Provide topicmappr a completely new list of brokers (e.g. none of the provided brokers are any of those already hosting the topic). The disadvantage of this method is that 100% of the data must be moved. The advantage is a reduced risk of running a broker out of storage (compared to an in place scaling) and more total bandwidth will be available for the data transfers.
