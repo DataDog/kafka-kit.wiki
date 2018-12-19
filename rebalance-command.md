@@ -102,7 +102,7 @@ Broker 1255 relocations planned:
 Broker 1256 relocations planned:
   [none]
 
-  Broker 1376 relocations planned:
+Broker 1376 relocations planned:
   [none]
 
 Partition map changes:
