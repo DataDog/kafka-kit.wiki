@@ -251,83 +251,83 @@ Brokers targeted for partition offloading (>= 0.00% threshold below hmean):
   1669
 
 Broker 1660 relocations planned:
-    [191.10GB] test-topic p17 -> 1671
-    [181.75GB] test-topic p67 -> 1674
-    [176.98GB] test-topic p13 -> 1671
+  [191.10GB] test-topic p17 -> 1671
+  [181.75GB] test-topic p67 -> 1674
+  [176.98GB] test-topic p13 -> 1671
 
 Broker 1659 relocations planned:
-    [181.50GB] test-topic p69 -> 1674
-    [168.80GB] test-topic p10 -> 1671
-    [155.98GB] test-topic p15 -> 1674
+  [181.50GB] test-topic p69 -> 1674
+  [168.80GB] test-topic p10 -> 1671
+  [155.98GB] test-topic p15 -> 1674
 
 Broker 1661 relocations planned:
-    [202.70GB] test-topic p8 -> 1674
-    [184.24GB] test-topic p70 -> 1674
+  [202.70GB] test-topic p8 -> 1674
+  [184.24GB] test-topic p70 -> 1674
 
 Broker 1653 relocations planned:
-    [162.43GB] test-topic p7 -> 1673
-    [158.50GB] test-topic p65 -> 1675
-    [116.04GB] test-topic p39 -> 1675
+  [162.43GB] test-topic p7 -> 1673
+  [158.50GB] test-topic p65 -> 1675
+  [116.04GB] test-topic p39 -> 1675
 
 Broker 1667 relocations planned:
-    [181.61GB] test-topic p16 -> 1672
-    [172.74GB] test-topic p11 -> 1670
-    [98.39GB] test-topic p118 -> 1670
+  [181.61GB] test-topic p16 -> 1672
+  [172.74GB] test-topic p11 -> 1670
+  [98.39GB] test-topic p118 -> 1670
 
 Broker 1664 relocations planned:
-    [216.87GB] test-topic p18 -> 1671
-    [151.79GB] test-topic p19 -> 1671
+  [216.87GB] test-topic p18 -> 1671
+  [151.79GB] test-topic p19 -> 1671
 
 Broker 1658 relocations planned:
-    [184.24GB] test-topic p70 -> 1675
-    [181.75GB] test-topic p67 -> 1673
+  [184.24GB] test-topic p70 -> 1675
+  [181.75GB] test-topic p67 -> 1673
 
 Broker 1657 relocations planned:
-    [216.87GB] test-topic p18 -> 1673
-    [202.79GB] test-topic p68 -> 1675
+  [216.87GB] test-topic p18 -> 1673
+  [202.79GB] test-topic p68 -> 1675
 
 Broker 1654 relocations planned:
-    [181.50GB] test-topic p69 -> 1675
-    [178.05GB] test-topic p6 -> 1673
-    [57.76GB] test-topic p96 -> 1673
+  [181.50GB] test-topic p69 -> 1675
+  [178.05GB] test-topic p6 -> 1673
+  [57.76GB] test-topic p96 -> 1673
 
 Broker 1668 relocations planned:
-    [191.10GB] test-topic p17 -> 1670
-    [178.05GB] test-topic p6 -> 1672
+  [191.10GB] test-topic p17 -> 1670
+  [178.05GB] test-topic p6 -> 1672
 
 Broker 1662 relocations planned:
-    [149.87GB] test-topic p14 -> 1674
-    [142.93GB] test-topic p56 -> 1674
+  [149.87GB] test-topic p14 -> 1674
+  [142.93GB] test-topic p56 -> 1674
 
 Broker 1666 relocations planned:
-    [202.79GB] test-topic p68 -> 1672
-    [154.61GB] test-topic p73 -> 1670
-    [45.10GB] test-topic p45 -> 1672
+  [202.79GB] test-topic p68 -> 1672
+  [154.61GB] test-topic p73 -> 1670
+  [45.10GB] test-topic p45 -> 1672
 
 Broker 1669 relocations planned:
-    [190.34GB] test-topic p12 -> 1670
-    [168.56GB] test-topic p66 -> 1672
+  [190.34GB] test-topic p12 -> 1670
+  [168.56GB] test-topic p66 -> 1672
 
 Broker 1655 relocations planned:
-    [202.70GB] test-topic p8 -> 1675
-    [168.56GB] test-topic p66 -> 1673
+  [202.70GB] test-topic p8 -> 1675
+  [168.56GB] test-topic p66 -> 1673
 
 Broker 1663 relocations planned:
-    [155.98GB] test-topic p15 -> 1670
-    [142.54GB] test-topic p5 -> 1670
-    [57.76GB] test-topic p96 -> 1672
+  [155.98GB] test-topic p15 -> 1670
+  [142.54GB] test-topic p5 -> 1670
+  [57.76GB] test-topic p96 -> 1672
 
 Broker 1656 relocations planned:
-    [190.34GB] test-topic p12 -> 1673
-    [157.66GB] test-topic p9 -> 1675
+  [190.34GB] test-topic p12 -> 1673
+  [157.66GB] test-topic p9 -> 1675
 
 Broker 1665 relocations planned:
-    [157.66GB] test-topic p9 -> 1672
-    [149.70GB] test-topic p57 -> 1672
+  [157.66GB] test-topic p9 -> 1672
+  [149.70GB] test-topic p57 -> 1672
 
 Broker 1652 relocations planned:
-    [172.74GB] test-topic p11 -> 1671
-    [111.72GB] test-topic p59 -> 1671
+  [172.74GB] test-topic p11 -> 1671
+  [111.72GB] test-topic p59 -> 1671
 
 Partition map changes:
   test-topic p5: [1663 1655] -> [1670 1655] replaced broker
