@@ -69,35 +69,35 @@ Brokers targeted for partition offloading (>= 5.00% threshold below hmean):
   1376
 
 Broker 1203 relocations planned:
-    [800.20GB] test-topic p117 -> 1200
+  [800.20GB] test-topic p117 -> 1200
 
 Broker 1209 relocations planned:
-    [827.74GB] test-topic p119 -> 1235
+  [827.74GB] test-topic p119 -> 1235
 
 Broker 1211 relocations planned:
-    [602.12GB] test-topic p125 -> 1236
+  [602.12GB] test-topic p125 -> 1236
 
 Broker 1212 relocations planned:
-    [825.81GB] test-topic p22 -> 1208
+  [825.81GB] test-topic p22 -> 1208
 
 Broker 1214 relocations planned:
-    [678.96GB] test-topic p59 -> 1213
-    [510.32GB] test-topic p37 -> 1213
+  [678.96GB] test-topic p59 -> 1213
+  [510.32GB] test-topic p37 -> 1213
 
 Broker 1217 relocations planned:
   [none]
 
 Broker 1224 relocations planned:
-    [692.60GB] test-topic p118 -> 1220
+  [692.60GB] test-topic p118 -> 1220
 
 Broker 1225 relocations planned:
-    [255.21GB] test-topic p75 -> 1216
+  [255.21GB] test-topic p75 -> 1216
 
 Broker 1247 relocations planned:
   [none]
 
 Broker 1255 relocations planned:
-    [660.11GB] test-topic p20 -> 1235
+  [660.11GB] test-topic p20 -> 1235
 
 Broker 1256 relocations planned:
   [none]
