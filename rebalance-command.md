@@ -8,7 +8,7 @@ _*In contrast to storage rebalancing in `rebuild` (which requires that 100% of p
 
 Rebalance takes an input topic list (similarly to [rebuild](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#--topics): comma delimited with regex support) and a broker list. Typically the broker list would include all brokers that the target topics(s) currently occupy. Removing brokers is not allowed in rebalance; only adding additional, new brokers is permitted.
 
-Rebalance uses [the same](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#storage) broker/topic metrics mechanism as rebuild (both of which can be supplemented with [metricsfetcher](https://github.com/DataDog/kafka-kit/tree/master/cmd/metricsfetcher)). Rebalance works by examining the free storage utilization on all referenced brokers and selecting those that are more than 20% below the harmonic mean (configurable via the `--storage-threshold` parameter). Alternatively, brokers below a free storage in gigabytes can be targeted using the `--storage-threshold-gb` parameter. For each broker targeted for partition offloading, partitions are planned for relocation to the least-utilized destination. Relocations can be scoped by `rack.id` via the `--locality-scoped` flag. For instance, if `rack.id` values reflected physical data centers, performing a rebalance with a locality scope would rebalance partitions among brokers per each data center in isolation.
+Rebalance uses [the same](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#storage) broker/topic metrics mechanism as rebuild (both of which can be supplemented with [metricsfetcher](https://github.com/DataDog/kafka-kit/tree/master/cmd/metricsfetcher)). Rebalance works by examining the free storage utilization on all referenced brokers and selecting those that are more than 20% below the harmonic mean (configurable via the `--storage-threshold` parameter). Alternatively, brokers below a free storage in gigabytes can be targeted using the `--storage-threshold-gb` parameter. For each broker targeted for partition offloading, partitions are planned for relocation to the least-utilized, most-suitable destination. Relocations can be scoped by `rack.id` via the `--locality-scoped` flag. For instance, if `rack.id` values reflected physical data centers, performing a rebalance with a locality scope would rebalance partitions among brokers per each data center in isolation.
 
 Destination broker suitability is determined as either:
 
@@ -20,7 +20,7 @@ The `--tolerance` flag specifies specifies limits on how much data can be moved 
 - the target free storage would exceed 880GB (mean+10%)
 - any partition movement would push the most suitable destination below 720GB (mean-10%)
 
-All partition movement planning halts when all offload targets have no possible relocations to schedule. An plan result and partition map are then printed out.
+A partition relocation plan is then computed. The relocation planner work in a fair-share, first-fit descending fashion: it iterates over each broker targeted for partition offloading and plans a relocation for the largest partition that that won't exceed high or low watermark storage thresholds. Each broker is allowed to schedule at most one partition relocation before the scheduler moves on to the next broker. The offload broker list is iterated over until no more relocations can be scheduled. The relocation plan is then translated to a partition map and stored for the user to apply (as a `kafka-reassign-partitions` compatible file).
 
 ## Rebalancing Example
 
