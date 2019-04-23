@@ -17,7 +17,7 @@ A partition relocation plan is then computed. The relocation planner runs in a f
 
 ## Usage Notes
 
-- Rebalance takes an input topic list (similar to [rebuild](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#--topics): comma delimited with regex support) and a broker list. Typically the broker list would include all brokers that the target topics(s) currently occupy. Removing brokers is not allowed in rebalance; only adding additional, new brokers is permitted.
+- Rebalance takes an input topic list (similar to [rebuild](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#--topics): comma delimited with regex support) and a broker list. Typically the broker list would include all brokers that the target topics(s) currently occupy. Removing brokers is not allowed in rebalance; only adding additional, new brokers is permitted. All 'mapped' brokers (that is, brokers that hold at least one partition for any topic referenced in the `--topics` input) can be automatically referenced with `-1` as an input to `--brokers`. `-1` automatically expands to the mapped broker IDs.
 
 - Rebalance uses [the same](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#storage) broker/topic metrics mechanism as rebuild (both of which can be supplemented with [metricsfetcher](https://github.com/DataDog/kafka-kit/tree/master/cmd/metricsfetcher)).
 
@@ -29,6 +29,8 @@ A partition relocation plan is then computed. The relocation planner runs in a f
 
   - the source free storage would exceed 880GB (mean+10%)
   - the destination free storage would drop 720GB (mean-10%)
+
+Specifying a value of `0` (default) results in topicmappr automatically choosing an optimal tolerance value. It does this by computing a map for every tolerance value between 1 and 100 and choses that with the lowest resulting storage utilization range.
 
 ## Rebalancing Example
 
@@ -44,7 +46,7 @@ success
 Data written to ZooKeeper
 ```
 
-Running rebuild for "test-topic" and providing all of the brokers "test-topic" partitions reside on:
+Running rebuild for "test-topic" and providing all of the brokers "test-topic" partitions reside on (the `--brokers` has an explicit broker list, but as described in the [usage](#usage-notes) section, `--brokers -1` would yield the same results):
 
 ```
 $ topicmappr rebalance --topics "test-topic" --brokers 1200,1201,1202,1203,1205,1208,1209,1211,1212,1213,1214,1215,1216,1217,12
@@ -445,10 +447,9 @@ Enabling `--verbose` will give per offload target, per partition placement decis
 - No suitable destination brokers have enough free storage. Possible actions:
   - adding additional brokers to the congested `rack.id` locality
   - disabling locality scoping (`--locality-scoped=false`)
-  - relaxing the `--tolerance` (this may result in poor storage free range spread)
 
 ### Storage utilization range isn't improving
 
-The storage range is a key metric in improving storage balance. Sometimes this can be a result of offload targets being unable to schedule relocations (see above). In other cases, changing the `--tolerance` up or down in 0.02 increments can improve results. This could require trial and error because no single tolerance value (which sets source and destination broker high/low storage limits) is universally optimal. Factors such as partition counts, distribution, sizes, broker counts, replica locality and other constraints make this a difficult problem to optimize for.
+The storage range is a key metric in improving storage balance. Sometimes a poor range can be a result of offload targets being unable to schedule relocations (see above). Factors such as partition counts, distribution, sizes, broker counts, replica locality and other constraints make this a difficult problem to optimize for.
 
 Likewise, which brokers to target for offloading is an influencing factor. Larger `--storage-threshold` values (such as the default 20%) are intended to target outlier brokers. If balance is somewhat good to begin with, lower values (such as 5% in the example) can be used to target more brokers, which opens more opportunity for improved balance. At some point, it may be best to use the rebuild command with the [storage placement](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#storage) functionality and just build a storage optimal map from scratch on a new set of target brokers.
