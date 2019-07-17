@@ -459,3 +459,9 @@ $ topicmappr rebuild --topics "test_topic" --brokers 6,7,8,9,10 --placement stor
 Once applied, the topic will be migrated to the new broker set with the storage rebalance  in effect:
 
 ![](https://user-images.githubusercontent.com/4108044/41315815-dd43393c-6e4d-11e8-93a2-15c266fbf5b9.png)
+
+## Leadership Optimization
+
+While running any of the above operations, it's possible to finally optimize each broker's leader to follower ratio using the `--optimize-leadership` flag. This option is always applied as a final step on any output partition map and works by iterating over each replica set, sorting the brokers by their leader/follower ratios ascending. This helps even out network bandwidth whether you're using the count placement (assuming somewhat even writes among partitions) or the storage placement strategy. In the latter, partition sizes are coupled to throughput since partition size is a function of retention and throughput; if brokers own even _volumes_ of partitions (rather than counts) and leadership is well distributed, the network flow should be well distributed.
+
+The goal of this option is to approach a 50/50 split of leadership vs follower counts for all brokers. For example, if a broker owns 30 partitions, the broker should hold a leader role for 15 of those partitions and be a follower for the other 15. Take note that due to placement constraints (i.e. rack awareness) or a low ratio of partitions to brokers may limit the optimality of the `--optimize-leadership` flag.
