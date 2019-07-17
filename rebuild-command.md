@@ -465,3 +465,97 @@ Once applied, the topic will be migrated to the new broker set with the storage 
 While running any of the above operations, it's possible to finally optimize each broker's leader to follower ratio using the `--optimize-leadership` flag. This option is always applied as a final step on any output partition map and works by iterating over each replica set, sorting the brokers by their leader/follower ratios ascending. This helps even out network bandwidth whether you're using the count placement (assuming somewhat even writes among partitions) or the storage placement strategy. In the latter, partition sizes are coupled to throughput since partition size is a function of retention and throughput; if brokers own even _volumes_ of partitions (rather than counts) and leadership is well distributed, the network flow should be well distributed.
 
 The goal of this option is to approach a 50/50 split of leadership vs follower counts for all brokers. For example, if a broker owns 30 partitions, the broker should hold a leader role for 15 of those partitions and be a follower for the other 15. Take note that due to placement constraints (i.e. rack awareness) or a low ratio of partitions to brokers may limit the optimality of the `--optimize-leadership` flag.
+
+It's also possible to run a leadership optimization without any other changes to the partition map. By default, if topicmappr's input is both a topic and the exact brokers housing the topic (this can be automatically done by specifying `-1` as value to the `--brokers` flag), the operation is a no-op but to return the current partition map. By introducing the `--optimize-leaders` flag to an otherwise no-op rebuild, you can perform a leadership optimization.
+
+No-op rebuild:
+```
+$ topicmappr rebuild --topics test-topic --brokers -1
+
+Topics:
+  test-topic
+
+Broker change summary:
+  Replacing 0, added 0, missing 0, total count changed by 0
+
+Action:
+  no-op
+
+Partition map changes:
+  test-topic p0: [1018 1004] -> [1018 1004] no-op
+  test-topic p1: [1017 1015] -> [1017 1015] no-op
+  test-topic p2: [1004 1020] -> [1004 1020] no-op
+[truncated]
+
+Broker distribution:
+  degree [min/max/avg]: 6/10/8.80 -> 6/10/8.80
+  -
+  Broker 1001 - leader: 113, follower: 2, total: 115
+  Broker 1002 - leader: 5, follower: 3, total: 8
+  Broker 1003 - leader: 46, follower: 69, total: 115
+  Broker 1004 - leader: 8, follower: 9, total: 17
+  Broker 1005 - leader: 51, follower: 74, total: 125
+  Broker 1006 - leader: 49, follower: 66, total: 115
+  Broker 1007 - leader: 8, follower: 3, total: 11
+  Broker 1009 - leader: 55, follower: 54, total: 109
+  Broker 1012 - leader: 53, follower: 64, total: 117
+  Broker 1013 - leader: 54, follower: 55, total: 109
+  Broker 1014 - leader: 55, follower: 61, total: 116
+  Broker 1015 - leader: 48, follower: 65, total: 113
+  Broker 1017 - leader: 54, follower: 56, total: 110
+  Broker 1018 - leader: 65, follower: 45, total: 110
+  Broker 1020 - leader: 61, follower: 49, total: 110
+
+WARN:
+  [none]
+
+New partition maps:
+  test-topic.json
+```
+
+Rebuild with leadership optimization:
+```
+$ topicmappr rebuild --topics test-topic --brokers -1 --optimize-leadership
+
+Topics:
+  test-topic
+
+Broker change summary:
+  Replacing 0, added 0, missing 0, total count changed by 0
+
+Action:
+  Optimizing leader/follower ratios
+
+Partition map changes:
+  test-topic p0: [1018 1004] -> [1018 1004] no-op
+  test-topic p1: [1017 1015] -> [1015 1017] preferred leader
+  test-topic p2: [1004 1020] -> [1004 1020] no-op
+[truncated]
+
+Broker distribution:
+  degree [min/max/avg]: 6/10/8.80 -> 6/10/8.80
+  -
+  Broker 1001 - leader: 76, follower: 39, total: 115
+  Broker 1002 - leader: 5, follower: 3, total: 8
+  Broker 1003 - leader: 58, follower: 57, total: 115
+  Broker 1004 - leader: 9, follower: 8, total: 17
+  Broker 1005 - leader: 63, follower: 62, total: 125
+  Broker 1006 - leader: 58, follower: 57, total: 115
+  Broker 1007 - leader: 6, follower: 5, total: 11
+  Broker 1009 - leader: 55, follower: 54, total: 109
+  Broker 1012 - leader: 59, follower: 58, total: 117
+  Broker 1013 - leader: 55, follower: 54, total: 109
+  Broker 1014 - leader: 58, follower: 58, total: 116
+  Broker 1015 - leader: 57, follower: 56, total: 113
+  Broker 1017 - leader: 56, follower: 54, total: 110
+  Broker 1018 - leader: 55, follower: 55, total: 110
+  Broker 1020 - leader: 55, follower: 55, total: 110
+
+WARN:
+  [none]
+
+New partition maps:
+  test-topic.json
+```
+
+In the second example, the ratio of leadership to follower positions per broker is optimized as best as possible given all other constraints that must be satisfied.
