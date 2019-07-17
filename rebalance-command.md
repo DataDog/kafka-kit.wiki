@@ -436,6 +436,12 @@ After applying the map:
 
 ![screen shot 2018-11-21 at 12 26 37 pm](https://user-images.githubusercontent.com/4108044/48864104-c5859000-ed88-11e8-81e9-ab2fc556e293.png)
 
+## Leadership Optimization
+
+While running any of the above operations, it's possible to finally optimize each broker's leader to follower ratio using the --optimize-leadership flag.
+
+See the leadership optimization [section](https://github.com/DataDog/kafka-kit/wiki/rebuild-command#leadership-optimization) in the Rebuild command documentation.
+
 ## Troubleshooting
 
 Enabling `--verbose` will give per offload target, per partition placement decision information.
