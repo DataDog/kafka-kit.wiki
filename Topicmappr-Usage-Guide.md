@@ -1,19 +1,20 @@
 Topicmappr has two primary commands: `rebuild` and `rebalance`.
 
 ```
-$ topicmappr -h
 Usage:
   topicmappr [command]
 
 Available Commands:
   help        Help about any command
-  rebalance   [BETA] Rebalance partition allotments among a set of topics and brokers
+  rebalance   Rebalance partition allotments among a set of topics and brokers
   rebuild     Rebuild a partition map for one or more topics
+  version     Print the version
 
 Flags:
   -h, --help               help for topicmappr
-      --zk-addr string     ZooKeeper connect string (for broker metadata or rebuild-topic lookups) (default "localhost:2181")
-      --zk-prefix string   ZooKeeper namespace prefix (for Kafka brokers)
+      --ignore-warns       Produce a map even if warnings are encountered [TOPICMAPPR_IGNORE_WARNS]
+      --zk-addr string     ZooKeeper connect string [TOPICMAPPR_ZK_ADDR] (default "localhost:2181")
+      --zk-prefix string   ZooKeeper prefix (if Kafka is configured with a chroot path prefix) [TOPICMAPPR_ZK_PREFIX]
 
 Use "topicmappr [command] --help" for more information about a command.
 ```
