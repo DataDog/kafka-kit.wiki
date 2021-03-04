@@ -3,3 +3,4 @@
 * [[Topicmappr Usage Guide]]
   * [[rebuild command]]
   * [[rebalance command]]
+  * [[scale command]]
