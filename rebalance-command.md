@@ -30,7 +30,7 @@ A partition relocation plan is then computed. The relocation planner runs in a f
   - the source free storage would exceed 880GB (mean+10%)
   - the destination free storage would drop 720GB (mean-10%)
 
-Specifying a value of `0` (default) results in topicmappr automatically choosing an optimal tolerance value. It does this by computing a map for every tolerance value between 1 and 100 and choses that with the lowest resulting storage utilization range.
+Specifying a value of `0` (default) results in topicmappr automatically choosing an optimal tolerance value. It does this by computing a map for every tolerance value between 1 and 100 in parallel, then choses the result with the lowest resulting storage utilization {range-spread, std. deviation}.
 
 ## Rebalancing Example
 
