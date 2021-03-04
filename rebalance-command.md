@@ -200,6 +200,8 @@ Results after applying `test-topic.json` (red bars indicate start, finish events
 
 ## Scaling Example
 
+NOTE: this has been deprecated in favor of the `scale` subcommand.
+
 The rebalance command can effectively be used for scaling a topic incrementally (introducing new brokers in addition to existing brokers). This is done by providing the existing brokers list hosting a topic along with additional brokers.
 
 The default `--storage-threshold` of `0.2` is best suited for targeting moderate to extreme outlier brokers in a normal rebalance scenario. In a scaling scenario, it is likely desired to draw partitions from most or all of the original brokers to relocate to the newly provided brokers.
