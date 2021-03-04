@@ -25,11 +25,11 @@ Use "topicmappr [command] --help" for more information about a command.
 
 `rebuild` is used for:
 - replacing brokers
-- removing brokers (scaling down or preparing a broker to be decommissioned)
-- adding brokers (scaling up or replacing one broker with two or more brokers)
+- removing / draining brokers (scaling down or preparing a broker to be decommissioned)
+- adding brokers (scaling up or replacing one broker with one or more brokers)
 - isolating one or more topics to a specific set of brokers
 - building optimized shard placements from scratch (by partition count or by storage bin-packing)
-- changing replication factors
+- updating replication factors
 
 # Rebalance
 
@@ -40,3 +40,11 @@ Use "topicmappr [command] --help" for more information about a command.
 - incremental scaling
 
 *In contrast to storage rebalancing in `rebuild` (which requires that 100% of partitions for a targeted topic are relocated), `rebalance` is used for partial partition rebalancing from most to least storage utilized brokers.
+
+# Scale
+
+[Docs](https://github.com/DataDog/kafka-kit/wiki/Scale-command)
+
+`scale is used for:
+- Introducing additional, new brokers
+- Redistributing data among existing and new brokers, yielding even storage balance across the board
