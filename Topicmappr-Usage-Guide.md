@@ -45,6 +45,6 @@ Use "topicmappr [command] --help" for more information about a command.
 
 [Docs](https://github.com/DataDog/kafka-kit/wiki/Scale-command)
 
-`scale is used for:
+`scale` is used for:
 - Introducing additional, new brokers
 - Redistributing data among existing and new brokers, yielding even storage balance across the board
