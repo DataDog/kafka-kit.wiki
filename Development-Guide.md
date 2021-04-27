@@ -10,4 +10,6 @@ To best ensure that your proposal will be accepted, it's suggested to open an is
 
 # Testing
 
-Running `go test ./...` will run unit tests. Complete unit and integration testing is performed in a Docker container. Assuming both Go and Docker are installed, `make test` and `make integration-test` will run unit and unit+integration tests, respectively.
+Running `go test ./...` will run unit tests. Complete unit and integration testing is performed in a local Docker environment. Assuming both Go and Docker are installed, `make test` and `make integration-test` will run unit and unit+integration tests, respectively.
+
+Once done, `make clean` will tear down the environment.
