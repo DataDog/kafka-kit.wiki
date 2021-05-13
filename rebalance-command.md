@@ -13,7 +13,7 @@ Destination broker suitability is determined as either:
 - (locality scoped) the least utilized broker with the same `rack.id` as the offload target
 - (non locality scoped) the least utilized broker that wouldn't result in duplicate `rack.id` values in the resulting replica list
 
-A partition relocation plan is then computed. The relocation planner runs in a fair-share, first-fit descending fashion: it iterates over each broker targeted for partition offloading and plans a relocation for the largest partition that that won't exceed high or low watermark storage thresholds. Each broker is allowed to schedule at most one partition relocation before the scheduler moves on to the next broker. The offload broker list is iterated over until no more relocations can be scheduled. The relocation plan is then translated to a partition map and stored for the user to apply (as a `kafka-reassign-partitions` compatible file).
+A partition relocation plan is then computed. The relocation planner runs in a fair-share, first-fit descending fashion: it iterates over each broker targeted for partition offloading and plans a relocation for the largest partition that that won't exceed the upper/lower storage bounds. The storage bounds are determined by the `--tolerance` parameter (the default being automatic, optimal selection). Each broker is allowed to schedule at most one partition relocation before the scheduler moves on to the next broker. The offload broker list is iterated over until no more relocations can be scheduled. The relocation plan is then translated to a partition map and stored for the user to apply (as a `kafka-reassign-partitions` compatible file).
 
 ## Usage Notes
 
@@ -25,7 +25,7 @@ A partition relocation plan is then computed. The relocation planner runs in a f
 
 - Relocations can be scoped by `rack.id` via the `--locality-scoped` flag. For instance, if `rack.id` values reflected physical data centers, performing a rebalance with a locality scope would rebalance partitions among brokers per each data center in isolation.
 
-- The `--tolerance` flag specifies specifies the high and low watermarks; these are boundaries that limit how much data can be moved from offload targets and to destination targets as a distance (in percent) from the storage free arithmetic mean. If using the default tolerance of 10% with a broker mean storage free of 800GB, a partition cannot be moved when:
+- The `--tolerance` flag specifies specifies the upper and lower storage bounds; these are boundaries that limit how much data can be moved from offload targets and to destination targets as a distance (in percent) from the storage free arithmetic mean. If using the default tolerance of 10% with a broker mean storage free of 800GB, a partition cannot be moved when:
 
   - the source free storage would exceed 880GB (mean+10%)
   - the destination free storage would drop 720GB (mean-10%)
