@@ -12,6 +12,6 @@ To best ensure that your proposal will be accepted, it's suggested to open an is
 
 Running `go test ./...` will run unit tests. Complete unit and integration testing is performed in a local Docker environment. Assuming both Go and Docker are installed, `make test` and `make integration-test` will run unit and unit+integration tests, respectively, in a Docker compose environment.
 
-Once done, `make compose-clean` will tear down the environment.
+Once done, `make stop-compose` will tear down the environment.
 
 See the [Makefile](https://github.com/DataDog/kafka-kit/blob/master/Makefile) for further operations.
