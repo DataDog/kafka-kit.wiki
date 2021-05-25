@@ -4,3 +4,5 @@
   * [[rebuild command]]
   * [[rebalance command]]
   * [[scale command]]
+
+* [[Development Guide]]
